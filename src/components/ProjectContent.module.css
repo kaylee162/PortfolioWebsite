@@ -1,0 +1,77 @@
+/* Sized by the window it sits in, not the browser: the scroll version's windows are always 1100px wide. */
+.container {
+  container-type: inline-size;
+}
+
+.art {
+  aspect-ratio: 600 / 420;
+  border-bottom: var(--border);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 22px 18px;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.text h3 {
+  font-size: clamp(38px, 10vw, 46px);
+  line-height: 1.04;
+}
+
+.text :focus-visible {
+  outline-color: var(--cobalt);
+}
+
+.stack {
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 26px;
+  margin-top: auto;
+}
+
+/* Phones get the link only: the prototype is too small to use inside the window. */
+.demoButton {
+  display: none;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 48px;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+@container (min-width: 630px) {
+  .demoButton {
+    display: block;
+  }
+}
+
+/* The approved desktop window: 1100 x 560, art beside text. */
+@container (min-width: 870px) {
+  .body {
+    display: flex;
+    min-height: 502px;
+  }
+
+  .art {
+    flex: none;
+    width: calc(63% + 5px); /* the 5px is its border */
+    aspect-ratio: auto;
+    border-right: var(--border);
+    border-bottom: 0;
+  }
+
+  .text {
+    padding: 36px 32px 22px;
+  }
+}

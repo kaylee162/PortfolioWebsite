@@ -295,6 +295,99 @@ test.describe('scroll version', () => {
     }
   })
 
+  for (const [i, title] of PROJECTS.entries()) {
+    test(`the ${title} window comes out of its own folder, which lights up`, async ({ page }) => {
+      const windows = page.locator('[data-project-window]')
+      const center = ({ x, y, width, height }) => [x + width / 2, y + height / 2]
+      await open(page, `/?at=${437.5 + i * 55}`)
+      await scrollToPosition(page, 437.5 + i * 55)
+      const folder = center(await page.locator('[data-folder]').nth(i).locator('svg').boundingBox())
+      const start = center(await windows.nth(i).boundingBox())
+      expect(Math.hypot(folder[0] - start[0], folder[1] - start[1])).toBeLessThan(15)
+      await scrollToPosition(page, 472.5 + i * 55)
+      await expect(windows.filter({ visible: true })).toHaveCount(i + 1)
+      await expect(windows.nth(i).getByRole('heading', { level: 3 })).toHaveText(title)
+      await expect(page.locator('[data-folder][aria-current]')).toHaveText(new RegExp(title))
+    })
+  }
+
+  test('every project window is put away before the about section', async ({ page }) => {
+    await open(page, '/?at=747.5')
+    await scrollToPosition(page, 790)
+    await expect(page.locator('[data-folder][aria-current]')).toHaveCount(0)
+    await scrollToPosition(page, 805)
+    await expect(page.locator('[data-project-window]').filter({ visible: true })).toHaveCount(0)
+  })
+
+  test('clicking a folder scrolls to its project', async ({ page }) => {
+    await open(page, '/?at=472.5')
+    await expect.poll(async () => Math.abs((await timeline(page)) - 472.5)).toBeLessThan(0.01)
+    for (const i of [5, 2, 0]) {
+      await page.locator('[data-folder]').nth(i).click()
+      await expect.poll(async () => Math.abs((await position(page)) - (472.5 + i * 55)), { timeout: 8000 }).toBeLessThan(2)
+    }
+  })
+
+  test('project text is never cut off in the scroll version', async ({ page }) => {
+    for (const width of [900, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page, '/?at=747.5')
+      await page.evaluate(() => document.fonts.ready)
+      const sizes = await page.locator('[data-project-window] [data-drag] > div').evaluateAll((all) =>
+        all.map((el) => [el.scrollHeight - el.clientHeight, el.offsetWidth, el.offsetHeight]))
+      expect(sizes).toEqual(Array(6).fill([0, 1100, 560]))
+    }
+  })
+
+  test('dragging a project window follows the pointer, keeps the stacking order, and resets on close', async ({ page }) => {
+    await open(page, '/?at=747.5')
+    const windows = page.locator('[data-project-window]')
+    for (const [width, height] of [[1440, 900], [960, 600]]) {
+      await page.setViewportSize({ width, height })
+      await scrollToPosition(page, 1000)
+      await scrollToPosition(page, 747.5)
+      const element = windows.nth(5).locator('[data-drag]')
+      const bar = await element.locator('[data-title-bar]').boundingBox()
+      const before = await element.boundingBox()
+      const [x, y] = [bar.x + bar.width / 2, bar.y + bar.height / 2]
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + 100, y + 80, { steps: 5 })
+      await page.waitForTimeout(150) // hold still, so letting go does not throw it
+      await page.mouse.up()
+      await page.waitForTimeout(100)
+      const after = await element.boundingBox()
+      expect(Math.abs(after.x - before.x - 100)).toBeLessThan(2)
+      expect(Math.abs(after.y - before.y - 80)).toBeLessThan(2)
+      expect(await windows.evaluateAll((all) => all.map((el) => el.style.zIndex))).toEqual(Array(6).fill(''))
+      await scrollToPosition(page, 1000)
+      await scrollToPosition(page, 747.5)
+      const reset = await element.boundingBox()
+      expect(Math.abs(reset.x - before.x)).toBeLessThan(1)
+      expect(Math.abs(reset.y - before.y)).toBeLessThan(1)
+    }
+  })
+
+  test('the Sidequests demo runs in its window, survives a fast drag, and stops when the window closes', async ({ page }) => {
+    await page.route('https://embed.figma.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: 'prototype' }))
+    await open(page, '/?at=747.5')
+    await expect.poll(async () => Math.abs((await timeline(page)) - 747.5)).toBeLessThan(0.01)
+    const project = page.locator('[data-project-window]').nth(5)
+    await expect(project.locator('iframe')).toHaveCount(0)
+    await project.getByRole('button', { name: 'Try it here' }).click()
+    await expect(project.frameLocator('iframe').getByText('prototype')).toBeVisible()
+    const before = await project.locator('[data-drag]').boundingBox()
+    await page.mouse.move(before.x + 300, before.y + 30)
+    await page.mouse.down()
+    await page.mouse.move(before.x + 340, before.y + 180) // one jump, landing over the demo
+    await page.waitForTimeout(150)
+    await page.mouse.up()
+    expect((await project.locator('[data-drag]').boundingBox()).y - before.y).toBeGreaterThan(100)
+    await scrollToPosition(page, 865)
+    await expect(project.locator('iframe')).toHaveCount(0)
+  })
+
   test('a window that closes mid-drag can be dragged again', async ({ page }) => {
     await open(page, '/?at=865')
     await expect.poll(async () => Math.abs((await timeline(page)) - 865)).toBeLessThan(0.01)

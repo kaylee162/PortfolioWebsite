@@ -1,6 +1,7 @@
 import { createScope, createTimeline } from 'animejs'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Halftone } from '../components/HalftoneDefs'
+import { projects } from '../data/projects'
 import { ANCHORS, sectionAt, TIMELINE_LENGTH } from '../lib/choreography'
 import { createRanges } from '../lib/createRanges'
 import { followScroll } from '../lib/followScroll'
@@ -11,15 +12,16 @@ import { buildAbout } from './buildAbout'
 import { buildComputer } from './buildComputer'
 import { buildContact } from './buildContact'
 import { buildDesktop } from './buildDesktop'
-import { buildStandIns } from './buildStandIns'
+import { buildProjects } from './buildProjects'
 import Computer from './computer/Computer'
 import ContactScreen from './ContactScreen'
 import Desktop from './Desktop'
+import { createFolderHighlight } from './folderHighlight'
 import { HeroNotes, HeroTitle } from './Hero'
 import { createParallax } from './parallax'
+import ProjectWindows from './ProjectWindows'
 import SkillCaptions from './SkillCaptions'
 import Stage from './Stage'
-import { StandInWindows } from './StandIns'
 import styles from './ScrollStory.module.css'
 import { createWindowDragging } from './windowDragging'
 
@@ -29,6 +31,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
   const viewportRef = useRef(null)
   const readoutRef = useRef(null)
   const startRef = useRef(initialSection)
+  const [openDemo, setOpenDemo] = useState(null)
 
   useStageScale(viewportRef)
 
@@ -45,12 +48,20 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       const viewport = viewportRef.current
       const parallax = createParallax(viewport)
       const aboutWindows = [...viewport.querySelectorAll('[data-about-window]')]
-      const dragging = createWindowDragging(aboutWindows)
+      const aboutDragging = createWindowDragging(aboutWindows, { raise: true })
+      const projectWindows = [...viewport.querySelectorAll('[data-project-window]')]
+      const projectDragging = createWindowDragging(projectWindows, { raise: false })
+      const closeProject = (i) => {
+        projectDragging.reset(i)
+        setOpenDemo((id) => (id === projects[i].id ? null : id))
+      }
+      const highlightFolder = createFolderHighlight(viewport)
       let showRanges = () => {}
 
       const update = ({ progress }) => {
         const position = progress * TIMELINE_LENGTH // currentTime is rounded to whole units
         showRanges(position)
+        highlightFolder(position)
         parallax.setPosition(position)
         if (readoutRef.current) readoutRef.current.textContent = position.toFixed(1)
         const next = sectionAt(position)
@@ -67,8 +78,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       showRanges = createRanges([
         ...buildComputer(tl, viewport),
         ...buildDesktop(tl, viewport),
-        ...buildStandIns(tl, viewport),
-        ...buildAbout(tl, aboutWindows, dragging.reset),
+        ...buildProjects(tl, projectWindows, closeProject),
+        ...buildAbout(tl, aboutWindows, aboutDragging.reset),
         ...buildContact(tl, viewport),
       ])
       tl.set({}, {}, TIMELINE_LENGTH) // pins the length
@@ -82,7 +93,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       return () => {
         stopFollowing()
         parallax.stop()
-        dragging.stop()
+        aboutDragging.stop()
+        projectDragging.stop()
       }
     })
     return () => scope.revert() // StrictMode mounts twice in development
@@ -101,7 +113,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
           <SkillCaptions />
         </Stage>
         <Desktop onNavigate={onNavigate} />
-        <StandInWindows />
+        <ProjectWindows openDemo={openDemo} onOpenDemo={setOpenDemo} />
         <AboutWindows />
         <ContactScreen />
         {import.meta.env.DEV && <output ref={readoutRef} className={styles.readout} aria-hidden="true" />}

@@ -21,8 +21,23 @@
   visibility: hidden;
 }
 
+.folder svg {
+  transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.folder:hover svg,
+.folder[aria-current] svg {
+  transform: scale(1.14) rotate(-5deg);
+}
+
 .folder span {
   padding: 4px 8px 1px;
+  border-radius: 6px;
+}
+
+.folder[aria-current] span {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .folder:focus-visible {

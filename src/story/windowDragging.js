@@ -1,11 +1,11 @@
 import { createDraggable, createSpring } from 'animejs'
 
 /**
- * Lets each window be dragged by its title bar and brings it to the front when grabbed.
+ * Lets each window be dragged by its title bar. With `raise`, grabbing one brings it to the front.
  * The timeline moves the outer elements, so only the [data-drag] element inside each one is dragged.
  * reset(i) puts window i back in its place and its original stacking order.
  */
-export function createWindowDragging(windows) {
+export function createWindowDragging(windows, { raise }) {
   let top = 0
 
   const drags = windows.map((element) => {
@@ -14,7 +14,7 @@ export function createWindowDragging(windows) {
       trigger: bar,
       releaseEase: createSpring({ stiffness: 140, damping: 18 }),
       onGrab: () => {
-        element.style.zIndex = ++top
+        if (raise) element.style.zIndex = ++top
       },
     })
     // anime.js measures the stage's scale and the window's tilt only once, before the window has opened.

@@ -1,0 +1,9 @@
+.window {
+  position: absolute;
+  visibility: hidden;
+}
+
+/* A demo would swallow the pointer if a fast drag slipped off the title bar and over it. */
+.window:has([data-title-bar]:active) iframe {
+  pointer-events: none;
+}
