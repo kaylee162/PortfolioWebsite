@@ -1,0 +1,33 @@
+:root {
+  /* core */
+  --ink: #231942;        /* all text, borders, dark details */
+  --paper: #ffffff;
+  --pink: #f9a9c9;       /* hero and skills background */
+  --pink-dot: #ee6fa3;   /* halftone on pink, 50% opacity */
+  --cobalt: #2f55d4;     /* desktop background, screens */
+  --cobalt-dot: #1e3fb8; /* halftone on cobalt, 55% opacity */
+  --orange: #ee4b2b;     /* contact background, accents */
+  --muted: #5b4b7a;      /* secondary text on white only */
+
+  /* computer shell, light to dark */
+  --shell-top: #ffd565;
+  --shell: #ffc22e;
+  --shell-left: #e3a017;
+  --shell-side: #d9950f;
+  --shell-dark: #b97908;
+
+  /* KAYLEE, in order. Used by keys, disks, folders, and window title bars. */
+  --k1: #ee4b2b;  /* K  orange, white text */
+  --k2: #ffc22e;  /* A  yellow, ink text   */
+  --k3: #f58db8;  /* Y  pink,   ink text   */
+  --k4: #14724a;  /* L  green,  white text */
+  --k5: #7ccbf0;  /* E  blue,   ink text   */
+  --k6: #8447c9;  /* E  purple, white text */
+
+  --font-display: 'Arvo', Rockwell, serif;
+  --font-body: 'Josefin Sans Variable', 'Josefin Sans', 'Century Gothic', system-ui, sans-serif;
+
+  --border: 5px solid var(--ink);
+  --radius-window: 20px;
+  --menubar-h: 48px;
+}

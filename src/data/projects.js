@@ -1,58 +1,70 @@
-export const categories = ['All', 'React', 'Django', 'Game Dev', 'Java']
-
-export const featuredProjects = [
+// Order matters: it sets the letter, color, disk, folder, and window for each project.
+export const projects = [
   {
-    title: 'BuzzedIn',
-    type: 'Full-stack job search app',
-    category: 'Django',
-    description:
-      'Built a full-stack job search platform for Georgia Tech students with application tracking, job discovery, recruiter tools, SQL data models, and Google Maps integration.',
-    tags: ['Django', 'Python', 'SQL', 'Google Maps API', 'JavaScript'],
-    link: 'https://github.com/kaylee162/BuzzedIn.git',
-  },
-  {
-    title: 'College Study Site',
-    type: 'Tutoring platform',
-    category: 'Django',
-    description:
-      'Created a location-based tutoring platform where tutors post sessions and students filter by subject, tags, availability, and location.',
-    tags: ['Django', 'Python', 'Twilio', 'Google Maps API'],
-    link: 'https://github.com/kaylee162/CollegeStudySite.git',
-  },
-  {
+    id: 'beyond-the-sky',
     title: 'Beyond the Sky',
-    type: 'GBA game project',
-    category: 'Game Dev',
-    description:
-      'Programmed a Game Boy Advance platformer with Mode 0 backgrounds, tilemaps, sprite animation, collision maps, resource collection, and world progression.',
-    tags: ['C', 'GBA', 'Game Design', 'Sprites', 'Tilemaps'],
-    link: '#projects',
+    kind: 'Game Boy Advance game',
+    blurb: 'A cozy platformer written in C. Find bonemeal and water across two levels, bring them home, and grow a beanstalk up to the castle.',
+    stack: ['C', 'GBA Mode 0', 'sprites', 'tilemaps'],
+    links: [
+      { label: 'Play it', href: 'https://kaylee162.github.io/BeyondTheSkySite/' },
+      { label: 'Code', href: 'https://github.com/kaylee162/BeyondTheSky' },
+    ],
   },
   {
-    title: 'Crypto Insights Dashboard',
-    type: 'Data dashboard',
-    category: 'React',
-    description:
-      'Built a responsive crypto dashboard with live Bitcoin and Ethereum metrics, interactive UI states, charts, and auto-updating data cards.',
-    tags: ['React', 'Express', 'Charts', 'API'],
-    link: 'https://github.com/kaylee162/CryptoInsights',
+    id: 'garmin-analyzer',
+    title: 'Garmin Analyzer',
+    kind: 'Training dashboard',
+    blurb: 'My own running data, minus the clutter. It turns my watch stats into trends I can actually train from.',
+    stack: ['[Kaylee: add stack]'],
+    links: [], // The live app opens on a password screen. See open items.
   },
   {
-    title: 'Space Launch Tracker',
-    type: 'Launch dashboard',
-    category: 'React',
-    description:
-      'Created a React and Vite dashboard for upcoming launches with mission details, live countdowns, API data, and polished loading states.',
-    tags: ['React', 'Vite', 'API', 'UX'],
-    link: 'https://github.com/kaylee162/SpaceTracker',
+    id: 'buzzedin',
+    title: 'BuzzedIn',
+    kind: 'Job search platform',
+    blurb: 'Job hunting for early careers: search by skill, browse openings on a map, and track applications on a Kanban board.',
+    stack: ['Django', 'Python', 'Google Maps', 'Twilio'],
+    links: [{ label: 'Code', href: 'https://github.com/kaylee162/BuzzedIn' }],
   },
   {
-    title: 'Minesweeper',
-    type: 'Java game',
-    category: 'Java',
-    description:
-      'Built a classic Minesweeper game with Java Swing, bomb detection, flagging, recursive field clearing, and win/loss game state logic.',
-    tags: ['Java', 'Swing GUI', 'Algorithms'],
-    link: 'https://github.com/kaylee162/Minesweeper.git',
+    id: 'gt-photography',
+    title: 'GT Photography',
+    kind: 'Photography club site',
+    blurb: 'A gallery-first home for the Georgia Tech Photography Club, built to show off student photos and get new members to their first walk.',
+    stack: ['Next.js', 'TypeScript', 'Tailwind', 'Motion'],
+    links: [
+      { label: 'Visit', href: 'https://photography-gt.vercel.app' },
+      { label: 'Code', href: 'https://github.com/kaylee162/PhtographyGT' }, // the repo name really is spelled this way
+    ],
   },
+  {
+    id: 'trail-tales',
+    title: 'Trail Tales',
+    kind: 'Travel journal',
+    blurb: 'A scrapbook for trips and hikes. Pin where you went, keep the photos, and see how far you have come.',
+    stack: ['React', 'TypeScript', 'Leaflet', 'Tailwind'],
+    links: [
+      { label: 'Visit', href: 'https://trail-tales-sepia.vercel.app' },
+      { label: 'Code', href: 'https://github.com/kaylee162/TrailTales' },
+    ],
+  },
+  {
+    id: 'sidequests',
+    title: 'Sidequests',
+    kind: 'iOS Club app',
+    blurb: '[Kaylee: one or two sentences on what Sidequests does and what you worked on.]',
+    stack: ['[Kaylee: add stack]'],
+    links: [],
+  },
+]
+
+export const LETTERS = ['K', 'A', 'Y', 'L', 'E', 'E']
+export const COLORS = [
+  { bg: 'var(--k1)', text: '#fff' },
+  { bg: 'var(--k2)', text: 'var(--ink)' },
+  { bg: 'var(--k3)', text: 'var(--ink)' },
+  { bg: 'var(--k4)', text: '#fff' },
+  { bg: 'var(--k5)', text: 'var(--ink)' },
+  { bg: 'var(--k6)', text: '#fff' },
 ]
