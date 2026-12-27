@@ -1,91 +1,64 @@
-# Kaylee Henry — Portfolio
+# Kaylee Henry's portfolio
 
-A personal portfolio site built with React, Vite, and Tailwind CSS. It showcases my projects, technical skills, and a bit of my UI/UX and interactive design sensibility — including a couple of hidden mini-games for anyone who goes looking.
+[![Kaylee Henry's name above a chunky yellow retro computer](public/og-image.png)](https://portfolio-website-delta-snowy-48.vercel.app)
 
 **Live site:** [portfolio-website-delta-snowy-48.vercel.app](https://portfolio-website-delta-snowy-48.vercel.app)
 
-## Tech Stack
+A portfolio told by a retro computer. As you scroll, it comes apart to show my skills, snaps back together, and pulls you through its screen onto a desktop where each project opens from its own folder.
 
-- **React** — component structure and UI state
-- **Vite** — dev server and build tooling
-- **Tailwind CSS** — styling
-- **Framer Motion** — scroll and hover animations
-- **Lucide React** — icon set
+There's a hidden game too. Try the power button at the end.
 
-## Features
+## How it works
 
-- Custom pixel-inspired design system with a retro/CRT visual style
-- Filterable project grid (React, Django, Game Dev, Java)
-- Animated hero and skills sections with a "window" open/minimize interaction
-- Scroll-reveal animations on section entry
-- Fully responsive, mobile-friendly layout
-- Two hidden interactive mini-games (Flappy Duck and an ocean-themed game) as easter eggs
+- **Scrolling drives everything.** One [anime.js](https://animejs.com) timeline, exactly 1000 units long, follows the scrollbar. Scrolling back up plays it all in reverse.
+- **The 3D is plain CSS.** There is no canvas or WebGL, so the text stays sharp, clickable, and readable by screen readers.
+- **There are two versions with the same content.** Larger screens get the scroll story. Phones, small windows, and anyone who prefers reduced motion get a normal scrolling page that never downloads the animation code. A "Simple view" button switches between them.
 
-## Project Structure
+## Built with
 
-```
-├── public/              # Static assets (favicon, resume, icons)
-├── src/
-│   ├── assets/          # Images used across sections and games
-│   ├── components/      # Nav, Hero, About, Projects, Skills, Contact, etc.
-│   ├── data/             # Project and skills content (projects.js, skills.js)
-│   ├── App.jsx           # Top-level layout and state
-│   ├── FlappyDuckGame.jsx
-│   ├── OceanScapeGame.jsx
-│   └── main.jsx
-├── index.html
-└── vite.config.js
-```
+React 18, Vite 8, anime.js 5, CSS Modules, Tailwind CSS 3, and Playwright for tests. Deployed on Vercel from `main`.
 
-## Getting Started
+## Run it locally
 
-Clone the repository:
+You need Node 20.19 or newer.
 
 ```bash
 git clone https://github.com/kaylee162/PortfolioWebsite.git
-```
-
-Move into the project folder:
-
-```bash
 cd PortfolioWebsite
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-The app will open locally through Vite, usually at `http://localhost:5173`.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the dev server. Add `?at=472` to the address to jump to a scroll position, 0 to 1000 |
+| `npm run build` | Builds for production |
+| `npm run preview` | Serves the production build |
+| `npm run lint` | Checks the code with ESLint |
+| `npm test` | Runs the Playwright tests. Run `npx playwright install chromium` once first |
+| `npm run check:content` | Fails if any placeholder text is left in `src/data` |
 
-## Build for Production
+The tests include screenshot comparisons made on a Mac, so those ones need a Mac to run.
 
-```bash
-npm run build
+## Where things are
+
+```
+src/
+  data/         all the words: projects, skills, about, links
+  lib/          scroll timing (choreography.js) and shared helpers
+  components/   pieces both versions use: menu bar, windows, icons, artwork
+  story/        the scroll version
+  simple/       the simple version
+  games/        the hidden game
+  styles/       colors, fonts, and base styles
 ```
 
-## Preview Production Build
+To add or reorder projects, edit `src/data/projects.js`. Colors and letters follow the order.
 
-```bash
-npm run preview
-```
+## Contact
 
-## Deployment
-
-The site is deployed on Vercel with automatic deployments from the `main` branch.
-
-## Author
-
-**Kaylee Henry**
-Computer Science student at Georgia Tech
+Kaylee Henry, Computational Media at Georgia Tech
 
 - Email: kayleehenry162@gmail.com
-- GitHub: [github.com/kaylee162](https://github.com/kaylee162)
-- LinkedIn: [linkedin.com/in/kaylee-henry-769357313](https://www.linkedin.com/in/kaylee-henry-769357313/)
+- GitHub: [kaylee162](https://github.com/kaylee162)
+- LinkedIn: [kaylee162](https://www.linkedin.com/in/kaylee162/)
