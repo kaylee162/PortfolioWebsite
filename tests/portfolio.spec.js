@@ -140,6 +140,90 @@ test.describe('scroll version', () => {
     }
   })
 
+  const CHECKPOINTS = [0, 135, 179, 223, 267, 311, 380, 472.5, 527.5, 582.5, 637.5, 692.5, 747.5, 865, 965, 1000]
+  const expectRestAt = async (page, target) => {
+    await expect.poll(async () => Math.abs((await timeline(page)) - target), { message: `stop ${target}` }).toBeLessThan(0.1)
+    await page.waitForTimeout(250) // long enough to notice it moving on, and to count as a pause
+    expect(Math.abs((await timeline(page)) - target), `stop ${target}`).toBeLessThan(0.1)
+  }
+
+  for (const [name, move] of [
+    ['scroll', (page, direction) => page.mouse.wheel(0, direction * 100)],
+    ['key press', (page, direction) => page.keyboard.press(direction > 0 ? 'ArrowDown' : 'ArrowUp')],
+  ]) {
+    for (const [way, direction, stops] of [['down', 1, CHECKPOINTS], ['up', -1, CHECKPOINTS.toReversed()]]) {
+      test(`one ${name} ${way} moves one checkpoint`, async ({ page }) => {
+        test.setTimeout(60_000)
+        await open(page, `/?at=${stops[0]}`)
+        await expectRestAt(page, stops[0])
+        for (const target of stops.slice(1)) {
+          await move(page, direction)
+          await expectRestAt(page, target)
+        }
+      })
+    }
+  }
+
+  test('leftover trackpad momentum does not skip a checkpoint, but a new swipe moves on', async ({ page }) => {
+    await open(page, '/?at=135')
+    // 2.4 seconds of fading events, well past the end of the glide.
+    const swipe = (length) =>
+      page.evaluate(async (length) => {
+        for (let time = 0; time < length; time += 16) {
+          const deltaY = Math.max(1, Math.round(120 * Math.exp(-time / 500)))
+          document.body.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }))
+          await new Promise((resolve) => setTimeout(resolve, 16))
+        }
+      }, length)
+    await swipe(2400)
+    expect(Math.abs((await timeline(page)) - 179)).toBeLessThan(0.1)
+    await swipe(300) // no pause first: it interrupts the last of the momentum
+    await expectRestAt(page, 223)
+  })
+
+  test('from between checkpoints, one scroll goes to the nearest one ahead', async ({ page }) => {
+    for (const [delta, target] of [[100, 472.5], [-100, 380]]) {
+      await open(page, '/?at=400')
+      await scrollToPosition(page, 400)
+      await page.mouse.wheel(0, delta)
+      await expectRestAt(page, target)
+    }
+  })
+
+  test('the hi disk waits at the contact stop, then the last scroll brings it out', async ({ page }) => {
+    const disk = page.locator('[data-contact-disk]')
+    const height = () => disk.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)
+    await open(page, '/?at=865')
+    await page.mouse.wheel(0, 100)
+    await expectRestAt(page, 965)
+    expect(await height()).toBeCloseTo(-267, 0)
+    await page.mouse.wheel(0, 100)
+    await expectRestAt(page, 1000)
+    expect(await height()).toBeCloseTo(-52, 0)
+  })
+
+  test('the menu takes over in the middle of a glide', async ({ page }) => {
+    await open(page)
+    await page.mouse.wheel(0, 100)
+    await page.waitForTimeout(300)
+    await page.getByRole('navigation').getByRole('button', { name: 'About' }).click()
+    await expectRestAt(page, 865)
+  })
+
+  test('a touch scroll finishes at the next checkpoint', async ({ page }) => {
+    await open(page, '/?at=135')
+    const touch = (type) =>
+      page.evaluate((type) => {
+        const event = new Event(type, { bubbles: true })
+        event.touches = type === 'touchstart' ? [{}] : []
+        document.body.dispatchEvent(event)
+      }, type)
+    await touch('touchstart')
+    await scrollToPosition(page, 150)
+    await touch('touchend')
+    await expectRestAt(page, 179)
+  })
+
   test('resizing keeps the scene fitted and in sync', async ({ page }) => {
     await open(page, '/?at=865')
     for (const [width, height] of [[1000, 600], [1920, 1080], [1440, 700]]) {

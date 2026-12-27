@@ -18,6 +18,9 @@ export const ANCHORS = {
   ...Object.fromEntries(projects.map((project, i) => [project.id, 472.5 + i * 55])),
 }
 
+/** How long one scroll takes to reach the next checkpoint, in milliseconds. Longer trips take longer. */
+export const glideLength = (units) => 500 + units * 9
+
 /** Each section's menu item lights up from this position on. */
 const SECTION_STARTS = [
   [930, 'contact'],
@@ -253,4 +256,17 @@ export const CONTACT_RISE = [
 export const DISK_EJECT = [
   [965, { translateY: -267 }],
   [995, { translateY: -52 }],
+]
+
+// ---- Checkpoints ----
+
+/** Where one scroll stops, in order. Everything holds still at each one. */
+export const CHECKPOINTS = [
+  ANCHORS.home,
+  ...skills.map((_, i) => ANCHORS.skills + i * SKILL_LENGTH),
+  TOGETHER[1], // back in one piece, with the folders on its screen
+  ...projects.map((project) => ANCHORS[project.id]),
+  ANCHORS.about,
+  DISK_EJECT[0][0], // contact, so the last scroll brings out the "hi!" disk
+  ANCHORS.contact,
 ]

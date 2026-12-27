@@ -4,6 +4,7 @@ import { Halftone } from '../components/HalftoneDefs'
 import { projects } from '../data/projects'
 import { ANCHORS, sectionAt, TIMELINE_LENGTH } from '../lib/choreography'
 import { createRanges } from '../lib/createRanges'
+import { followCheckpoints } from '../lib/followCheckpoints'
 import { followScroll } from '../lib/followScroll'
 import { scrollToProgress } from '../lib/scrollToProgress'
 import { useStageScale } from '../lib/useStageScale'
@@ -86,6 +87,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       ])
       tl.set({}, {}, TIMELINE_LENGTH) // pins the length
       const stopFollowing = followScroll(tl)
+      const stopCheckpoints = followCheckpoints()
       const stopWatchingFocus = keepFocusVisible(tl, viewport)
       update(tl)
 
@@ -95,6 +97,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       }
       return () => {
         stopFollowing()
+        stopCheckpoints()
         stopWatchingFocus()
         parallax.stop()
         aboutDragging.stop()
