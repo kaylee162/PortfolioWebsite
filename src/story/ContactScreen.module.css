@@ -1,0 +1,119 @@
+.background {
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  visibility: hidden;
+}
+
+.computer > * {
+  position: absolute;
+}
+
+.shell {
+  top: -376px;
+  left: -560px;
+  width: 1120px;
+  height: 1000px;
+  background: var(--shell);
+  border-radius: 60px;
+}
+
+.bezel {
+  top: -332px;
+  left: -512px;
+  width: 1024px;
+  height: 552px;
+  background: var(--ink);
+  border-radius: 48px;
+}
+
+.screen {
+  top: -306px;
+  left: -484px;
+  width: 968px;
+  height: 500px;
+  overflow: clip;
+  background: var(--cobalt);
+  border-radius: 34px;
+  color: var(--paper);
+}
+
+.content {
+  position: relative;
+  padding: 44px 60px;
+}
+
+.content h2 {
+  font-size: 104px;
+  line-height: 0.98;
+}
+
+.content p {
+  max-width: 650px;
+  margin-top: 22px;
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 34px;
+  margin-top: 14px;
+}
+
+.links a {
+  line-height: 44px;
+}
+
+.links a:hover {
+  color: var(--shell);
+}
+
+.links a:focus-visible {
+  outline-color: var(--paper);
+}
+
+/* The email address. */
+.links li:first-child a {
+  font-size: 27px;
+}
+
+.power {
+  top: 262px;
+  left: -484px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--paper);
+}
+
+.light {
+  top: 290px;
+  left: -380px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--k4);
+}
+
+.slot {
+  top: 276px;
+  left: 180px;
+  width: 304px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--ink);
+}
+
+/* Cuts the disk off at the slot. */
+.ejected {
+  top: 292px;
+  left: 222px;
+  width: 220px;
+  height: 220px;
+  overflow: clip;
+}

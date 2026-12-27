@@ -6,17 +6,22 @@ import { createRanges } from '../lib/createRanges'
 import { followScroll } from '../lib/followScroll'
 import { scrollToProgress } from '../lib/scrollToProgress'
 import { useStageScale } from '../lib/useStageScale'
+import AboutWindows from './AboutWindows'
+import { buildAbout } from './buildAbout'
 import { buildComputer } from './buildComputer'
+import { buildContact } from './buildContact'
 import { buildDesktop } from './buildDesktop'
 import { buildStandIns } from './buildStandIns'
 import Computer from './computer/Computer'
+import ContactScreen from './ContactScreen'
 import Desktop from './Desktop'
 import { HeroNotes, HeroTitle } from './Hero'
 import { createParallax } from './parallax'
 import SkillCaptions from './SkillCaptions'
 import Stage from './Stage'
-import { StandInContact, StandInWindows } from './StandIns'
+import { StandInWindows } from './StandIns'
 import styles from './ScrollStory.module.css'
+import { createWindowDragging } from './windowDragging'
 
 const TESTING = import.meta.env.MODE !== 'production'
 
@@ -39,6 +44,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
     const scope = createScope({ root: viewportRef }).add(() => {
       const viewport = viewportRef.current
       const parallax = createParallax(viewport)
+      const aboutWindows = [...viewport.querySelectorAll('[data-about-window]')]
+      const dragging = createWindowDragging(aboutWindows)
       let showRanges = () => {}
 
       const update = ({ progress }) => {
@@ -61,6 +68,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         ...buildComputer(tl, viewport),
         ...buildDesktop(tl, viewport),
         ...buildStandIns(tl, viewport),
+        ...buildAbout(tl, aboutWindows, dragging.reset),
+        ...buildContact(tl, viewport),
       ])
       tl.set({}, {}, TIMELINE_LENGTH) // pins the length
       const stopFollowing = followScroll(tl)
@@ -73,6 +82,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       return () => {
         stopFollowing()
         parallax.stop()
+        dragging.stop()
       }
     })
     return () => scope.revert() // StrictMode mounts twice in development
@@ -92,7 +102,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         </Stage>
         <Desktop onNavigate={onNavigate} />
         <StandInWindows />
-        <StandInContact />
+        <AboutWindows />
+        <ContactScreen />
         {import.meta.env.DEV && <output ref={readoutRef} className={styles.readout} aria-hidden="true" />}
       </div>
     </main>

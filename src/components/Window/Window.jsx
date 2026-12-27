@@ -4,7 +4,7 @@ import styles from './Window.module.css'
 export default function Window({ title, color, letter, width, height, className = '', children }) {
   return (
     <div className={`${styles.window} ${className}`} style={{ width, height }}>
-      <div className={styles.titleBar} style={{ background: color.bg, color: color.text }}>
+      <div data-title-bar className={styles.titleBar} style={{ background: color.bg, color: color.text }}>
         <i className={styles.dot} style={{ background: 'var(--paper)' }} />
         <i className={styles.dot} style={{ background: 'var(--ink)' }} />
         <span className={styles.title}>{title}</span>

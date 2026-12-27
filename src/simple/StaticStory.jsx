@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import photo from '../assets/me.jpg'
 import { Halftone } from '../components/HalftoneDefs'
 import Disk from '../components/icons/Disk'
 import PowerIcon from '../components/icons/PowerIcon'
+import Photo from '../components/Photo'
 import TextLink from '../components/TextLink'
 import Window from '../components/Window/Window'
 import { about } from '../data/about'
-import { links } from '../data/links'
+import { contact, links } from '../data/links'
 import { COLORS, projects } from '../data/projects'
 import { skills } from '../data/skills'
 import { goToSection } from '../lib/goToSection'
@@ -86,14 +86,7 @@ function About() {
         </div>
       </Window>
       <Window title={about.windows[0]} color={{ bg: 'var(--pink)', text: 'var(--ink)' }} className={styles.photoWindow}>
-        <img
-          src={photo}
-          width="780"
-          height="704"
-          loading="lazy"
-          alt="Kaylee smiling at the camera with sunglasses on her head"
-          className="block w-full"
-        />
+        <Photo className="block w-full" />
       </Window>
     </section>
   )
@@ -106,8 +99,8 @@ function Contact() {
         <div className={styles.bezel}>
           <div className={styles.screen}>
             <Halftone color="cobalt" />
-            <h2>It is now safe to say hello.</h2>
-            <p>I&apos;m looking for internships, co&#8209;ops, and people to make things with.</p>
+            <h2>{contact.heading}</h2>
+            <p>{contact.body}</p>
             <ul className={styles.contactLinks}>
               {links.map((link) => (
                 <li key={link.href}>

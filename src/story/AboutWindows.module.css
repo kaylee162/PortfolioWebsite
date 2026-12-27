@@ -1,0 +1,39 @@
+.window {
+  position: absolute;
+  visibility: hidden;
+}
+
+.body {
+  padding: 28px 38px;
+}
+
+.body h2 {
+  font-size: 60px;
+  line-height: 1;
+}
+
+.body dl {
+  margin-top: 22px;
+}
+
+.spec {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 18px;
+  padding: 13px 0;
+  border-top: 3px dotted #c9bfdd;
+  font-size: 22px;
+  line-height: 1.32;
+}
+
+.spec dt {
+  font-weight: 700;
+}
+
+/* Everything below the title bar. */
+.fill {
+  display: block;
+  width: 100%;
+  height: calc(100% - 48px);
+  object-fit: cover;
+}
