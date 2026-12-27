@@ -1,0 +1,45 @@
+.laidDown,
+.group {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.laidDown {
+  transform: rotateX(66deg);
+}
+
+.base,
+.cap {
+  position: absolute;
+  border-radius: 9px;
+}
+
+.base {
+  background: var(--ink);
+  opacity: 0.55;
+  transform: translateZ(34px);
+}
+
+.cap {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  transform: translateZ(50px);
+}
+
+.letter {
+  font-size: 30px;
+  line-height: 54px;
+  transition: transform 0.12s;
+}
+
+.letter:hover {
+  transform: translateZ(58px);
+}
+
+.letter:active {
+  transform: translateZ(38px);
+}

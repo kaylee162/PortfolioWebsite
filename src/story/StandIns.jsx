@@ -1,20 +1,8 @@
-// Temporary flat boxes that prove the timing. Phases 3 to 5 replace each one with the real scene.
+// Temporary flat boxes that prove the timing. Phases 4 and 5 replace each one with the real scene.
 import { COLORS, projects } from '../data/projects'
+import { PROJECT_CORNERS, PROJECT_WINDOW } from '../lib/choreography'
 import Stage from './Stage'
 import styles from './StandIns.module.css'
-
-export function StandInComputer() {
-  return (
-    <Stage>
-      <h1 className={styles.hero}>Kaylee Henry</h1>
-      <div className={`${styles.box} ${styles.computer}`}>Computer</div>
-    </Stage>
-  )
-}
-
-export function StandInBackgrounds() {
-  return <div className={styles.desktop} />
-}
 
 export function StandInWindows() {
   return (
@@ -23,7 +11,13 @@ export function StandInWindows() {
         <section
           key={project.id}
           className={`${styles.box} ${styles.project}`}
-          style={{ background: COLORS[i].bg, color: COLORS[i].text }}
+          style={{
+            left: PROJECT_CORNERS[i][0],
+            top: PROJECT_CORNERS[i][1],
+            ...PROJECT_WINDOW,
+            background: COLORS[i].bg,
+            color: COLORS[i].text,
+          }}
         >
           <h2>{project.title}</h2>
         </section>

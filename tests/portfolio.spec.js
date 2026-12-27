@@ -94,7 +94,7 @@ test.describe('simple version', () => {
 })
 
 test.describe('scroll version', () => {
-  const ANCHORS = [['Skills', 200], ['Projects', 472.5], ['About', 865], ['Contact', 1000], ['Kaylee Henry', 0]]
+  const ANCHORS = [['Skills', 135], ['Projects', 472.5], ['About', 865], ['Contact', 1000], ['Kaylee Henry', 0]]
 
   const position = (page) =>
     page.evaluate(() => (scrollY / (document.documentElement.scrollHeight - innerHeight)) * 1000)
@@ -153,6 +153,79 @@ test.describe('scroll version', () => {
     await page.setViewportSize({ width: 800, height: 900 })
     await expect(page.locator('#home')).toBeAttached()
     await expect(menu.getByRole('button', { name: /view/ })).toHaveCount(0)
+  })
+
+  test('KAYLEE keys are in order, colored k1 to k6', async ({ page }) => {
+    await open(page)
+    const keys = page.getByTestId('kaylee-key')
+    await expect(keys).toHaveText(['K', 'A', 'Y', 'L', 'E', 'E'])
+    const colors = ['238, 75, 43', '255, 194, 46', '245, 141, 184', '20, 114, 74', '124, 203, 240', '132, 71, 201']
+    for (const [i, color] of colors.entries()) {
+      await expect(keys.nth(i)).toHaveCSS('background-color', `rgb(${color})`)
+    }
+  })
+
+  for (const [i, title] of PROJECTS.entries()) {
+    test(`key ${i + 1} opens ${title} by mouse and keyboard`, async ({ page }) => {
+      const key = page.getByRole('button', { name: `Open ${title}` })
+      const expectProject = () =>
+        expect.poll(async () => Math.abs((await position(page)) - (472.5 + i * 55)), { timeout: 8000 }).toBeLessThan(2)
+      await open(page)
+      await key.click()
+      await expectProject()
+      await page.evaluate(() => scrollTo(0, 0))
+      await expect.poll(() => timeline(page)).toBe(0)
+      await key.press('Enter')
+      await expectProject()
+    })
+  }
+
+  test('focusing a key never scrolls the stage', async ({ page }) => {
+    await open(page)
+    const keys = page.getByTestId('kaylee-key')
+    for (let i = 0; i < 6; i++) {
+      await keys.nth(i).focus()
+      expect(await page.getByTestId('viewport').evaluate((el) => [el.scrollTop, el.scrollLeft, scrollY])).toEqual([0, 0, 0])
+    }
+  })
+
+  test('scrolling to the bottom and back puts every part back exactly', async ({ page }) => {
+    const transforms = () =>
+      page.locator('[data-camera], [data-part], [data-disk], [data-hero="title"]').evaluateAll((elements) =>
+        elements.map((el) => getComputedStyle(el).transform))
+    await open(page)
+    const before = await transforms()
+    expect(new Set(before).size).toBeGreaterThan(8)
+    for (const target of [1000, 270, 1000, 0]) {
+      await page.evaluate((to) => scrollTo(0, (to / 1000) * (document.documentElement.scrollHeight - innerHeight)), target)
+      await expect.poll(async () => Math.abs((await timeline(page)) - target)).toBeLessThan(0.5)
+    }
+    await expect.poll(() => timeline(page)).toBe(0)
+    expect(await transforms()).toEqual(before)
+  })
+
+  test('the background never flashes through as the computer hands over to the desktop', async ({ page }) => {
+    await open(page, '/?at=400')
+    for (let at = 400; at <= 440; at += 2) {
+      await page.evaluate((to) => scrollTo(0, (to / 1000) * (document.documentElement.scrollHeight - innerHeight)), at)
+      await expect.poll(async () => Math.abs((await timeline(page)) - at)).toBeLessThan(0.05)
+      const [computer, desktop] = await page.evaluate(() => [
+        getComputedStyle(document.querySelector('[data-camera="move"]')).visibility,
+        Number(getComputedStyle(document.querySelector('[data-desktop]')).opacity),
+      ])
+      if (computer === 'hidden') expect(desktop).toBe(1)
+    }
+    await expect(page.locator('[data-folder]').filter({ visible: true })).toHaveCount(6)
+  })
+
+  test('only one skill caption shows at a time, with its own part', async ({ page }) => {
+    for (const [at, title] of [[135, 'screen'], [180, 'keyboard'], [225, 'tube'], [270, 'board'], [315, 'disks']]) {
+      await open(page, `/?at=${at}`)
+      await expect.poll(async () => Math.abs((await timeline(page)) - at)).toBeLessThan(1)
+      const visible = page.locator('[data-caption]').filter({ visible: true })
+      await expect(visible).toHaveCount(1)
+      await expect(visible).toContainText(title)
+    }
   })
 
   for (const [name, setUp] of [

@@ -1,0 +1,27 @@
+.title {
+  position: absolute;
+  top: -392px;
+  left: -700px;
+  width: 1400px;
+  font-size: 208px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.notes p {
+  position: absolute;
+  top: 150px;
+  font-size: 25px;
+  line-height: 1.36;
+}
+
+.left {
+  left: -672px;
+  width: 270px;
+}
+
+.right {
+  left: 430px;
+  width: 240px;
+}

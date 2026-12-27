@@ -1,3 +1,5 @@
+import { BezelFace, BoardFace } from '../components/computer/faces'
+import { CHIPS, TUBE_SLICES } from '../components/computer/shapes'
 import Disk from '../components/icons/Disk'
 import Folder from '../components/icons/Folder'
 import { bottomRow, topRows } from '../data/keyboard'
@@ -52,23 +54,7 @@ export function FlatComputer({ className }) {
       aria-label="A chunky yellow computer. Its screen reads: I design software, then I build it."
     >
       <Screen x="57" y="43" width="446" height="320" />
-      <path
-        fillRule="evenodd"
-        d="M34 0H526Q560 0 560 34V466Q560 500 526 500H34Q0 500 0 466V34Q0 0 34 0zM84 44Q58 44 58 70V336Q58 362 84 362H476Q502 362 502 336V70Q502 44 476 44z"
-        fill="var(--shell)"
-      />
-      <path
-        fillRule="evenodd"
-        d="M72 28H488Q518 28 518 58V348Q518 378 488 378H72Q42 378 42 348V58Q42 28 72 28zM84 44Q58 44 58 70V336Q58 362 84 362H476Q502 362 502 336V70Q502 44 476 44z"
-        fill="var(--ink)"
-      />
-      <rect x="300" y="414" width="202" height="18" rx="9" fill="var(--ink)" />
-      <rect x="380" y="408" width="44" height="30" rx="7" fill="var(--ink)" />
-      <circle cx="76" cy="428" r="17" fill="var(--orange)" />
-      <circle cx="122" cy="428" r="8" fill="var(--k4)" />
-      {[160, 178, 196, 214].map((x) => (
-        <rect key={x} x={x} y="412" width="8" height="34" rx="4" fill="var(--shell-side)" />
-      ))}
+      <BezelFace />
     </svg>
   )
 }
@@ -131,25 +117,6 @@ export function KeyboardArt({ className }) {
   )
 }
 
-// [width, height, corner radius, color] for each slice of the tube, front to back.
-const TUBE_SLICES = [
-  [425, 300, 34, '#7ccbf0'],
-  [380, 272, 38, '#7ccbf0'],
-  [349, 253, 43, '#7ccbf0'],
-  [321, 236, 47, '#7ccbf0'],
-  [296, 220, 51, '#5fafe0'],
-  [273, 206, 55, '#5fafe0'],
-  [251, 192, 60, '#5fafe0'],
-  [229, 179, 64, '#5fafe0'],
-  [209, 166, 68, '#4794d2'],
-  [233, 198, 73, '#ee4b2b'],
-  [213, 185, 77, '#ffc22e'],
-  [194, 174, 81, '#ee4b2b'],
-  [132, 118, 85, '#231942'],
-  [114, 107, 90, '#231942'],
-  [96, 96, 94, '#231942'],
-]
-
 /** Seen from the side, the way it sits when the 3D version comes apart: slices recede to the right. */
 export function TubeArt({ className }) {
   return (
@@ -170,47 +137,11 @@ export function TubeArt({ className }) {
   )
 }
 
-const TRACES = [
-  'M30 60H120L150 90V170',
-  'M30 84H110L128 102V190H60',
-  'M440 60H350V130',
-  'M440 90H372V150H300',
-  'M60 380V300H150V260',
-  'M90 380V324H180V280',
-  'M400 380V310H320V270',
-  'M430 380V290H340',
-  'M230 30V110',
-  'M250 30V110',
-  'M230 250V390',
-  'M255 250V390',
-]
-
-// [x, y, width, height, color]
-const CHIPS = [
-  [170, 125, 125, 125, 'var(--cobalt)'],
-  [330, 170, 100, 44, 'var(--orange)'],
-  [46, 190, 70, 70, 'var(--k3)'],
-  [300, 280, 44, 96, '#fff'],
-  [354, 280, 44, 96, '#fff'],
-  [80, 290, 60, 44, 'var(--shell)'],
-]
-
 export function BoardArt({ className }) {
   return (
     <svg viewBox="0 0 470 430" className={className} aria-hidden="true">
       <rect y="10" width="470" height="420" rx="18" fill="#0c442c" />
-      <rect width="470" height="420" rx="18" fill="var(--k4)" />
-      <g fill="none" stroke="var(--shell)" strokeWidth="5" strokeLinejoin="round">
-        {TRACES.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-      {[[26, 26], [444, 26], [26, 394], [444, 394]].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r="10" fill="var(--shell)" />
-          <circle cx={x} cy={y} r="4" fill="var(--k4)" />
-        </g>
-      ))}
+      <BoardFace />
       {CHIPS.map(([x, y, width, height, color]) => (
         <g key={`${x}-${y}`}>
           <rect x={x} y={y} width={width} height={height} rx="9" fill="var(--ink)" />
