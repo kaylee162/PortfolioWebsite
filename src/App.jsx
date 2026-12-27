@@ -37,7 +37,7 @@ export default function App() {
       {/* Each version opens at the section the other one was showing. */}
       {mode === 'scroll' ? (
         <Suspense fallback={<div className="h-[1700vh]" />}>
-          <ScrollStory initialSection={section} onSectionChange={setSection} />
+          <ScrollStory initialSection={section} onSectionChange={setSection} onNavigate={goTo} />
         </Suspense>
       ) : (
         <StaticStory initialSection={section} onSectionChange={setSection} onOpenProject={goTo} />
