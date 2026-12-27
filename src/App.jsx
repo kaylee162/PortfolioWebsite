@@ -24,6 +24,8 @@ export default function App() {
         onClick={(event) => {
           event.preventDefault()
           goTo('projects')
+          // The next Tab should reach the first project, not the menu.
+          document.getElementById('projects')?.focus({ preventScroll: true })
         }}
       >
         Skip to projects

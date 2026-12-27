@@ -18,6 +18,7 @@ import ContactScreen from './ContactScreen'
 import Desktop from './Desktop'
 import { createFolderHighlight } from './folderHighlight'
 import { HeroNotes, HeroTitle } from './Hero'
+import { keepFocusVisible } from './keepFocusVisible'
 import { createParallax } from './parallax'
 import ProjectWindows from './ProjectWindows'
 import SkillCaptions from './SkillCaptions'
@@ -84,6 +85,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       ])
       tl.set({}, {}, TIMELINE_LENGTH) // pins the length
       const stopFollowing = followScroll(tl)
+      const stopWatchingFocus = keepFocusVisible(tl, viewport)
       update(tl)
 
       if (TESTING) {
@@ -92,6 +94,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
       }
       return () => {
         stopFollowing()
+        stopWatchingFocus()
         parallax.stop()
         aboutDragging.stop()
         projectDragging.stop()

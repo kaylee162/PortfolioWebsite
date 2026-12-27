@@ -16,6 +16,7 @@ export default function Desktop({ onNavigate }) {
             key={project.id}
             type="button"
             data-folder
+            data-anchor={project.id}
             className={styles.folder}
             style={{ top: -372 + i * 132 }}
             onClick={() => onNavigate(project.id)}

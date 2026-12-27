@@ -9,14 +9,20 @@ import Stage from './Stage'
 export default function ProjectWindows({ openDemo, onOpenDemo }) {
   return (
     <Stage>
-      <section>
+      <section id="projects" tabIndex={-1}>
         <h2 className="sr-only">Projects</h2>
         {projects.map((project, i) => {
           const [left, top] = PROJECT_CORNERS[i]
           const demoOpen = openDemo === project.id
           return (
             // Two elements: the timeline moves the outer one, dragging moves the inner one.
-            <article key={project.id} data-project-window className={styles.window} style={{ left, top }}>
+            <article
+              key={project.id}
+              data-project-window
+              data-anchor={project.id}
+              className={styles.window}
+              style={{ left, top }}
+            >
               <div data-drag>
                 <Window title={project.kind} color={COLORS[i]} {...PROJECT_WINDOW}>
                   <ProjectContent
