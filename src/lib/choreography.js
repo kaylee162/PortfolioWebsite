@@ -224,6 +224,12 @@ export const projectOpensAt = (i) => 437 + i * 55
 /** Last window closes first. */
 export const projectClosesAt = (i) => 765 + (projects.length - 1 - i) * 3
 
+/** Index of the project whose folder is highlighted, or -1. It switches once a window is nearly a third open. */
+export function projectAt(position) {
+  if (position > FOLDERS_EXIT[0]) return -1
+  return projects.findLastIndex((_, i) => position > projectOpensAt(i) + 0.3 * WINDOW_OPEN_LENGTH)
+}
+
 /** Resting place and tilt of each about window, in stacking order. They all grow from ABOUT_ORIGIN. */
 export const ABOUT_WINDOWS = [
   { x: -640, y: -352, width: 760, height: 560, tilt: -1.5 },
