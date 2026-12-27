@@ -1,4 +1,4 @@
-// Temporary flat boxes that prove the timing. Phases 4 and 5 replace each one with the real scene.
+// Temporary flat boxes that prove the timing. Phase 4 replaces them with the real project windows.
 import { COLORS, projects } from '../data/projects'
 import { PROJECT_CORNERS, PROJECT_WINDOW } from '../lib/choreography'
 import Stage from './Stage'
@@ -10,7 +10,7 @@ export function StandInWindows() {
       {projects.map((project, i) => (
         <section
           key={project.id}
-          className={`${styles.box} ${styles.project}`}
+          className={styles.project}
           style={{
             left: PROJECT_CORNERS[i][0],
             top: PROJECT_CORNERS[i][1],
@@ -22,22 +22,6 @@ export function StandInWindows() {
           <h2>{project.title}</h2>
         </section>
       ))}
-      <section className={`${styles.box} ${styles.about}`}>
-        <h2>About</h2>
-      </section>
     </Stage>
-  )
-}
-
-export function StandInContact() {
-  return (
-    <>
-      <div className={styles.contactBackground} />
-      <Stage>
-        <section className={`${styles.box} ${styles.contact}`}>
-          <h2>Contact</h2>
-        </section>
-      </Stage>
-    </>
   )
 }

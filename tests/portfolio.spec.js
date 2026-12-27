@@ -228,6 +228,110 @@ test.describe('scroll version', () => {
     }
   })
 
+  const scrollToPosition = async (page, target) => {
+    await page.evaluate((to) => scrollTo(0, (to / 1000) * (document.documentElement.scrollHeight - innerHeight)), target)
+    await expect.poll(async () => Math.abs((await timeline(page)) - target), { intervals: [50] }).toBeLessThan(0.001)
+  }
+
+  test('about and contact look the same scrolling down and back up', async ({ page }) => {
+    const looks = () =>
+      page.locator('[data-about-window], [data-contact], [data-contact-computer], [data-contact-disk]').evaluateAll(
+        (elements) => elements.map((el) => {
+          const { visibility, transform, clipPath } = getComputedStyle(el)
+          return { state: [visibility, el.inert], numbers: `${transform} ${clipPath}`.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [] }
+        }))
+    const stops = [780, 810, 865, 910, 940, 980]
+    await open(page, '/?at=700')
+    const down = []
+    for (const at of stops) {
+      await scrollToPosition(page, at)
+      down.push(await looks())
+    }
+    await scrollToPosition(page, 1000)
+    for (const at of stops.toReversed()) {
+      await scrollToPosition(page, at)
+      const before = down.pop()
+      for (const [i, { state, numbers }] of (await looks()).entries()) {
+        expect(state, `at ${at}`).toEqual(before[i].state)
+        expect(numbers.length).toBe(before[i].numbers.length)
+        numbers.forEach((n, k) => expect(Math.abs(n - before[i].numbers[k]), `at ${at}`).toBeLessThan(0.5))
+      }
+    }
+  })
+
+  test('dragging moves an about window with the pointer at any window size, then closing puts it back', async ({ page }) => {
+    await open(page, '/?at=865')
+    const windows = page.locator('[data-about-window]')
+    await expect.poll(async () => Math.abs((await timeline(page)) - 865)).toBeLessThan(0.01)
+    // Resized after loading, so the scale is not the one anime.js first measured.
+    for (const [width, height] of [[1440, 900], [960, 600]]) {
+      await page.setViewportSize({ width, height })
+      // Away and back: right after a resize the timeline still reads 865, before it has caught up.
+      await scrollToPosition(page, 1000)
+      await scrollToPosition(page, 865)
+      // Front to back, so a dragged window never covers the next title bar.
+      for (const j of [3, 2, 1, 0]) {
+        const element = windows.nth(j).locator('[data-drag]')
+        const bar = await element.locator('[data-title-bar]').boundingBox()
+        const before = await element.boundingBox()
+        const [x, y] = [bar.x + bar.width / 2, bar.y + bar.height / 2]
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x + 100, y + 80, { steps: 5 })
+        await page.waitForTimeout(150) // hold still, so letting go does not throw it
+        await page.mouse.up()
+        await page.waitForTimeout(100)
+        const after = await element.boundingBox()
+        expect(Math.abs(after.x - before.x - 100)).toBeLessThan(2)
+        expect(Math.abs(after.y - before.y - 80)).toBeLessThan(2)
+        const layers = await windows.evaluateAll((all) => all.map((el) => Number(el.style.zIndex)))
+        expect(layers.indexOf(Math.max(...layers))).toBe(j)
+      }
+      await scrollToPosition(page, 960)
+      await scrollToPosition(page, 865)
+      const states = await windows.evaluateAll((all) =>
+        all.map((el) => [el.style.zIndex, new DOMMatrix(getComputedStyle(el.firstElementChild).transform).isIdentity]))
+      expect(states).toEqual(Array(4).fill(['', true]))
+    }
+  })
+
+  test('a window that closes mid-drag can be dragged again', async ({ page }) => {
+    await open(page, '/?at=865')
+    await expect.poll(async () => Math.abs((await timeline(page)) - 865)).toBeLessThan(0.01)
+    const element = page.locator('[data-about-window] [data-drag]').first()
+    const bar = await element.locator('[data-title-bar]').boundingBox()
+    const drag = async () => {
+      await page.mouse.move(bar.x + 400, bar.y + 30)
+      await page.mouse.down()
+      await page.mouse.move(bar.x + 460, bar.y + 90, { steps: 5 })
+      await page.waitForTimeout(100)
+    }
+    await drag()
+    await scrollToPosition(page, 960)
+    await page.mouse.up()
+    await scrollToPosition(page, 865)
+    const before = await element.boundingBox()
+    await drag()
+    await page.mouse.up()
+    expect((await element.boundingBox()).x - before.x).toBeGreaterThan(50)
+  })
+
+  test('pressing the power button twice quickly leaves the contact links in place', async ({ page }) => {
+    await open(page, '/?at=1000')
+    await expect.poll(() => timeline(page)).toBe(1000)
+    const screen = page.locator('[data-contact-screen]')
+    const running = () => screen.evaluate((el) => el.getAnimations().length)
+    const power = page.getByRole('button', { name: 'Power button' })
+    await power.click()
+    await power.click()
+    expect(await running()).toBe(1)
+    await page.waitForTimeout(3000)
+    expect(await running()).toBe(0)
+    for (const name of ['kayleehenry162@gmail.com', 'GitHub', 'LinkedIn']) {
+      await expect(screen.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
+    }
+  })
+
   for (const [name, setUp] of [
     ['reduced motion', (page) => page.emulateMedia({ reducedMotion: 'reduce' })],
     ['a phone', (page) => page.setViewportSize({ width: 375, height: 740 })],

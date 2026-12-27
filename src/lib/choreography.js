@@ -223,6 +223,15 @@ export const WINDOW_CLOSE_LENGTH = 20
 export const projectOpensAt = (i) => 437 + i * 55
 /** Last window closes first. */
 export const projectClosesAt = (i) => 765 + (projects.length - 1 - i) * 3
+
+/** Resting place and tilt of each about window, in stacking order. They all grow from ABOUT_ORIGIN. */
+export const ABOUT_WINDOWS = [
+  { x: -640, y: -352, width: 760, height: 560, tilt: -1.5 },
+  { x: 176, y: -330, width: 400, height: 410, tilt: 3 },
+  { x: 330, y: 50, width: 340, height: 270, tilt: -4 },
+  { x: 20, y: 150, width: 310, height: 250, tilt: 4 },
+]
+export const ABOUT_ORIGIN = { x: 0, y: 420 }
 export const aboutOpensAt = (j) => 795 + j * 11
 export const aboutClosesAt = (j) => 900 + j * 4
 
@@ -233,4 +242,9 @@ export const CONTACT_WIPE = [
 export const CONTACT_RISE = [
   [915, { translateY: 960 }],
   [960, { translateY: 0 }],
+]
+/** The "hi!" disk starts hidden above its slot and stops partway out. */
+export const DISK_EJECT = [
+  [965, { translateY: -267 }],
+  [995, { translateY: -52 }],
 ]
