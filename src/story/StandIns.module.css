@@ -1,0 +1,70 @@
+.hero {
+  position: absolute;
+  top: -392px;
+  left: -700px;
+  width: 1400px;
+  font-size: 208px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  border-radius: var(--radius-window);
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+}
+
+.computer {
+  top: -250px;
+  left: -280px;
+  width: 560px;
+  height: 500px;
+  background: var(--shell);
+}
+
+.desktop,
+.contactBackground {
+  position: absolute;
+  inset: 0;
+  background: var(--cobalt);
+  visibility: hidden;
+}
+
+.contactBackground {
+  background: var(--orange);
+}
+
+.project,
+.about,
+.contact {
+  visibility: hidden;
+}
+
+.project {
+  top: -290px;
+  left: -450px;
+  width: 1100px;
+  height: 560px;
+}
+
+.about {
+  top: -352px;
+  left: -640px;
+  width: 760px;
+  height: 560px;
+  background: var(--paper);
+}
+
+.contact {
+  top: -376px;
+  left: -560px;
+  width: 1120px;
+  height: 1000px;
+  background: var(--shell);
+}

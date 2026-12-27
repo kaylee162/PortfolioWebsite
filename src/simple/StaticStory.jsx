@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import photo from '../assets/me.jpg'
 import { Halftone } from '../components/HalftoneDefs'
 import Disk from '../components/icons/Disk'
@@ -8,11 +9,15 @@ import { about } from '../data/about'
 import { links } from '../data/links'
 import { COLORS, projects } from '../data/projects'
 import { skills } from '../data/skills'
+import { goToSection } from '../lib/goToSection'
 import Keyboard from './Keyboard'
 import { partArt } from './partArt'
 import { FlatComputer } from './PartDrawings'
 import ProjectWindow from './ProjectWindow'
 import styles from './StaticStory.module.css'
+import { useActiveSection } from './useActiveSection'
+
+const SECTIONS = ['home', 'skills', 'projects', 'about', 'contact']
 
 function Hero({ onOpenProject }) {
   return (
@@ -130,7 +135,15 @@ function Contact() {
 }
 
 /** The normal scrolling version: phones, reduced motion, and Simple view. */
-export default function StaticStory({ onOpenProject }) {
+export default function StaticStory({ initialSection, onSectionChange, onOpenProject }) {
+  const startRef = useRef(initialSection)
+
+  useEffect(() => {
+    if (startRef.current !== 'home') goToSection(startRef.current, 'instant')
+  }, [])
+
+  useActiveSection(SECTIONS, onSectionChange)
+
   return (
     <main className={styles.story}>
       <Hero onOpenProject={onOpenProject} />

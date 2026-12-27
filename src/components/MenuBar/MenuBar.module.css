@@ -40,6 +40,11 @@
   font-weight: 700;
 }
 
+/* Smaller than the sections: it changes the page rather than moving through it. */
+.viewToggle {
+  font-size: 16px;
+}
+
 .menuButton {
   display: none;
 }
