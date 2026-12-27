@@ -8,7 +8,8 @@ const ITEMS = [
   ['contact', 'Contact'],
 ]
 
-export default function MenuBar({ active, onNavigate }) {
+/** `viewToggle` is { label, onClick }, or false when there is only one version to show. */
+export default function MenuBar({ active, onNavigate, viewToggle }) {
   const [open, setOpen] = useState(false)
 
   const go = (id) => {
@@ -46,6 +47,11 @@ export default function MenuBar({ active, onNavigate }) {
             {label}
           </button>
         ))}
+        {viewToggle && (
+          <button type="button" className={`${styles.item} ${styles.viewToggle}`} onClick={viewToggle.onClick}>
+            {viewToggle.label}
+          </button>
+        )}
       </div>
     </nav>
   )
