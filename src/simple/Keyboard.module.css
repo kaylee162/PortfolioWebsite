@@ -1,0 +1,73 @@
+.tray {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 16px 12px 20px;
+  background: var(--shell);
+  border-bottom: 14px solid var(--shell-side);
+  border-radius: 22px;
+}
+
+.row {
+  display: flex;
+  gap: 5px;
+}
+
+/* The dark lip under each key is a hard edge, not a blurred shadow. */
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--shell-dark);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+}
+
+.letter {
+  height: 54px;
+  font-size: 30px;
+  line-height: 54px;
+}
+
+.letter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--shell-dark);
+}
+
+.letter:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--shell-dark);
+}
+
+.side {
+  display: none;
+  height: 54px;
+}
+
+.space {
+  width: 48%;
+  height: 28px;
+  margin: 0 auto;
+}
+
+@media (min-width: 560px) {
+  .tray {
+    padding: 18px 18px 24px;
+  }
+
+  .side {
+    display: block;
+    flex-grow: 1.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter {
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+}
