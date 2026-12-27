@@ -1,0 +1,436 @@
+.story {
+  padding-top: var(--menubar-h);
+}
+
+/* minmax(0) lets grid sections shrink below their longest word on phones. */
+.section {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 56px 16px;
+  scroll-margin-top: var(--menubar-h);
+}
+
+/* Keeps content above the halftone layer. */
+.section > :not(svg) {
+  position: relative;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding-top: 28px;
+}
+
+.name {
+  font-size: clamp(64px, 21vw, 208px);
+  line-height: 0.92;
+  text-align: center;
+}
+
+.name span {
+  display: block;
+}
+
+.computer {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.noteLeft,
+.noteRight {
+  max-width: 340px;
+  font-size: 25px;
+  line-height: 1.36;
+  text-align: center;
+}
+
+/* ---------- Skills ---------- */
+
+.skills {
+  display: grid;
+  gap: 72px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.skill {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+}
+
+.skillArt {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.skill h3 {
+  font-size: clamp(40px, 5.2vw, 62px);
+  line-height: 1.04;
+}
+
+.skill p {
+  max-width: 450px;
+  margin-top: 18px;
+  font-size: 24px;
+  line-height: 1.42;
+}
+
+/* ---------- Projects ---------- */
+
+.projects,
+.about {
+  background: var(--cobalt);
+}
+
+.projects :focus-visible,
+.about :focus-visible,
+.screen :focus-visible {
+  outline-color: var(--paper);
+}
+
+.projectText :focus-visible {
+  outline-color: var(--cobalt);
+}
+
+.projects {
+  display: grid;
+  gap: 40px;
+}
+
+.project {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  scroll-margin-top: calc(var(--menubar-h) + 20px);
+}
+
+.projectArt {
+  aspect-ratio: 600 / 420;
+  border-bottom: var(--border);
+}
+
+.projectText {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 22px 18px;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.projectText h3 {
+  font-size: clamp(38px, 10vw, 46px);
+  line-height: 1.04;
+}
+
+.stack {
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.projectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 26px;
+  margin-top: auto;
+}
+
+/* Phones get the link only: the prototype is too small to use inside the window. */
+.demoButton {
+  display: none;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 48px;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project {
+    transform: scale(0.96);
+  }
+
+  .opened {
+    transform: none;
+    transition: transform 250ms ease-out;
+  }
+}
+
+/* ---------- About ---------- */
+
+.about {
+  display: grid;
+  justify-items: center;
+  gap: 40px;
+}
+
+.aboutWindow {
+  width: 100%;
+  max-width: 760px;
+}
+
+.aboutBody {
+  padding: 28px 22px;
+}
+
+.aboutBody h2 {
+  font-size: clamp(40px, 11vw, 60px);
+  line-height: 1;
+}
+
+.aboutBody dl {
+  margin-top: 22px;
+}
+
+.spec {
+  padding: 13px 0;
+  border-top: 3px dotted #c9bfdd;
+  font-size: 22px;
+  line-height: 1.32;
+}
+
+.spec dt {
+  font-weight: 700;
+}
+
+.photoWindow {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  min-height: calc(100vh - var(--menubar-h));
+  min-height: calc(100svh - var(--menubar-h));
+  display: grid;
+  padding: 28px 12px 0;
+  background: var(--orange);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  background: var(--shell);
+  border-radius: 36px 36px 0 0;
+}
+
+.bezel {
+  padding: 14px;
+  background: var(--ink);
+  border-radius: 32px;
+}
+
+.screen {
+  position: relative;
+  padding: 32px 20px 24px;
+  overflow: hidden;
+  background: var(--cobalt);
+  border-radius: 22px;
+  color: var(--paper);
+}
+
+.screen > :not(svg) {
+  position: relative;
+}
+
+.screen h2 {
+  font-size: clamp(46px, 9vw, 104px);
+  line-height: 0.98;
+}
+
+.screen p {
+  max-width: 640px;
+  margin-top: 22px;
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+.contactLinks {
+  margin-top: 14px;
+}
+
+.contactLinks a:hover {
+  color: var(--shell);
+}
+
+.controls {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  padding: 24px 8px 0;
+}
+
+.power {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--paper);
+}
+
+.led {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 22px;
+  border-radius: 50%;
+  background: var(--k4);
+}
+
+.drive {
+  position: relative;
+  width: 60%;
+  max-width: 304px;
+  height: 150px;
+  margin-left: auto;
+}
+
+.slot {
+  height: 28px;
+  border-radius: 14px;
+  background: var(--ink);
+}
+
+.ejected {
+  position: absolute;
+  inset: 14px 14% 0;
+  overflow: hidden;
+}
+
+/* Pulled up so the disk reads as still halfway inside the slot. */
+.disk {
+  display: block;
+  width: 100%;
+  margin-top: -24%;
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 720px) {
+  .demoButton {
+    display: block;
+  }
+
+  .section {
+    padding-inline: 40px;
+  }
+
+  .skill {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+
+  .skill:nth-of-type(odd) .skillArt {
+    order: 1;
+  }
+
+  .aboutBody {
+    padding-inline: 38px;
+  }
+
+  .spec {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 18px;
+  }
+
+  .contact {
+    padding-bottom: 0;
+  }
+
+  .shell {
+    padding: 44px 48px 0;
+    border-radius: 60px 60px 0 0;
+  }
+
+  .bezel {
+    padding: 26px 28px;
+    border-radius: 48px;
+  }
+
+  .screen {
+    padding: 44px 60px;
+    border-radius: 34px;
+  }
+
+  .contactLinks {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 34px;
+  }
+
+  .drive {
+    height: 190px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    row-gap: 48px;
+    grid-template-columns: 1fr minmax(0, 600px) 1fr;
+    align-items: center;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+  }
+
+  .noteLeft,
+  .noteRight {
+    max-width: 270px;
+    text-align: left;
+  }
+
+  /* The approved desktop window: 1100 x 560, art beside text. */
+  .projectBody {
+    display: flex;
+    min-height: 502px;
+  }
+
+  .projectArt {
+    flex: none;
+    width: 63%;
+    aspect-ratio: auto;
+    border-right: var(--border);
+    border-bottom: 0;
+  }
+
+  .projectText {
+    padding: 36px 32px 22px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .about {
+    grid-template-columns: 760px 400px;
+    justify-content: center;
+    align-items: center;
+    padding-block: 80px 100px;
+  }
+
+  .aboutWindow {
+    transform: rotate(-1.5deg);
+  }
+
+  .photoWindow {
+    transform: rotate(3deg);
+  }
+}

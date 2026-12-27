@@ -31,3 +31,24 @@ a {
   outline: 4px solid var(--cobalt);
   outline-offset: 4px;
 }
+
+/* Sections take focus after a menu jump. The jump itself is the feedback. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  padding: 14px 20px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  transform: translateY(-100%);
+}
+
+.skip-link:focus {
+  transform: none;
+}

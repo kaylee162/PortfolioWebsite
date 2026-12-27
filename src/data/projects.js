@@ -15,9 +15,9 @@ export const projects = [
     id: 'garmin-analyzer',
     title: 'Garmin Analyzer',
     kind: 'Training dashboard',
-    blurb: 'My own running data, minus the clutter. It turns my watch stats into trends I can actually train from.',
-    stack: ['[Kaylee: add stack]'],
-    links: [], // The live app opens on a password screen. See open items.
+    blurb: 'My own Garmin data, minus the clutter. It shows trends over time, compares any two workouts side by side, and builds a week-by-week race plan from my actual fitness.',
+    stack: ['Python', 'FastAPI', 'React', 'Postgres'],
+    links: [], // Private on purpose: every page needs a password.
   },
   {
     id: 'buzzedin',
@@ -53,9 +53,13 @@ export const projects = [
     id: 'sidequests',
     title: 'Sidequests',
     kind: 'iOS Club app',
-    blurb: '[Kaylee: one or two sentences on what Sidequests does and what you worked on.]',
-    stack: ['[Kaylee: add stack]'],
-    links: [],
+    blurb: 'An iOS app that turned wherever you were into small quests. Write your own, get AI-generated ones, or share them with friends, then head into an AR world to collect points and badges. I worked on it as a designer.',
+    stack: ['Figma', 'Swift', 'SwiftUI', 'Firebase'],
+    links: [
+      { label: 'Open in Figma', href: 'https://www.figma.com/proto/uivKmmu2LuRSTLRbo5L5Kh/SideQuest-Design?node-id=1681-3371&starting-point-node-id=1681%3A3371' },
+    ],
+    // Loads in place of the picture, only when someone presses "Try it here".
+    demo: 'https://embed.figma.com/proto/uivKmmu2LuRSTLRbo5L5Kh/SideQuest-Design?node-id=1681-3371&starting-point-node-id=1681%3A3371&embed-host=share&footer=false',
   },
 ]
 

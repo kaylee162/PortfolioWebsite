@@ -1,0 +1,58 @@
+.window {
+  overflow: hidden;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius-window);
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 18px;
+  border-bottom: var(--border);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dot {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+}
+
+/* Josefin sits high in its line box, hence the 4px. */
+.title {
+  min-width: 0;
+  margin-left: 8px;
+  padding-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.letter {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+
+@media (max-width: 479px) {
+  .titleBar {
+    gap: 7px;
+    padding: 0 12px;
+    font-size: 17px;
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+  }
+
+  .title {
+    margin-left: 4px;
+  }
+}

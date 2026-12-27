@@ -31,3 +31,7 @@ dist-ssr
 # Local redesign notes, not for GitHub
 /CLAUDE.md
 /docs/
+
+# Playwright output
+/test-results/
+/playwright-report/
