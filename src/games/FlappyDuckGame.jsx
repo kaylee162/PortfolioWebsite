@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import duckImg from './assets/duck.png'
-import backgroundImg from './assets/flappy-bird-background.png'
+import styles from './FlappyDuckGame.module.css'
+import duckImg from './images/duck.webp'
+import backgroundImg from './images/sky.webp'
+import { readNumber, saveNumber } from './savedNumber'
 
 const GAME_WIDTH = 760
 const GAME_HEIGHT = 430
@@ -58,7 +60,7 @@ export default function FlappyDuckGame() {
     const [velocity, setVelocity] = useState(0)
     const [pipes, setPipes] = useState(makeStartingPipes)
     const [score, setScore] = useState(0)
-    const [best, setBest] = useState(() => Number(localStorage.getItem('flappyDuckBest') || 0))
+    const [best, setBest] = useState(() => readNumber('flappyDuckBest'))
     const [gameOver, setGameOver] = useState(false)
     const [started, setStarted] = useState(false)
 
@@ -83,25 +85,24 @@ export default function FlappyDuckGame() {
         setScore(0)
         setGameOver(false)
         setStarted(false)
+        gameRef.current.focus() // the restart button is about to disappear
     }
 
-    useEffect(() => {
-        const handleKeyDown = (event) => {
-            if (event.code === 'Space') {
-                event.preventDefault()
-                flap()
-            }
-        }
+    // Ready to play as soon as the window opens.
+    useEffect(() => gameRef.current.focus({ preventScroll: true }), [])
 
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [gameOver])
+    // Only while the game has focus, so Space still scrolls the rest of the page.
+    const handleKeyDown = (event) => {
+        if (event.code !== 'Space' && event.code !== 'Enter') return
+        event.preventDefault()
+        if (!event.repeat) flap()
+    }
 
     useEffect(() => {
         if (gameOver) return
 
         const gameLoop = setInterval(() => {
-            if (!started) return
+            if (!started || document.hidden) return
                 const { speed, spacing } = getDifficulty(score)
 
                 setVelocity((currentVelocity) => currentVelocity + GRAVITY)
@@ -178,7 +179,7 @@ export default function FlappyDuckGame() {
 
                     if (nextScore > best) {
                         setBest(nextScore)
-                        localStorage.setItem('flappyDuckBest', String(nextScore))
+                        saveNumber('flappyDuckBest', nextScore)
                     }
 
                     return nextScore
@@ -189,69 +190,57 @@ export default function FlappyDuckGame() {
 
     return (
         <div
-        ref={gameRef}
-        className="flappy-game"
-        onMouseDown={flap}
-        role="button"
-        tabIndex={0}
-        aria-label="Flappy duck game"
+            ref={gameRef}
+            className={styles.game}
+            onMouseDown={flap}
+            onKeyDown={handleKeyDown}
+            role="application"
+            tabIndex={0}
+            aria-label="Flappy Duck. Press Space to fly."
         >
-            <div className="flappy-hud">
+            <div className={styles.hud}>
                 <span>score: {score}</span>
                 <span>best: {best}</span>
             </div>
 
-            <img
-                src={backgroundImg}
-                alt=""
-                className="flappy-background"
-            />
+            <img src={backgroundImg} alt="" className={styles.background} />
 
             <img
                 src={duckImg}
-                alt="Flying duck"
-                className={`duck ${velocity < 0 ? 'duck-flap' : ''}`}
-                style={{ top: `${duckY}px`, left: `${DUCK_X}px` }}
+                alt=""
+                className={`${styles.duck} ${velocity < 0 ? styles.flapping : ''}`}
+                style={{ top: duckY, left: DUCK_X }}
             />
 
             {pipes.map((pipe, index) => (
                 <div key={index}>
-                    <div
-                        className="cute-pipe pipe-top"
-                        style={{
-                        left: `${pipe.x}px`,
-                        height: `${pipe.topHeight}px`,
-                        }}
-                    >
-                        <span className="pipe-flower flower-one">✿</span>
+                    <div className={`${styles.pipe} ${styles.top}`} style={{ left: pipe.x, height: pipe.topHeight }}>
+                        <span className={styles.flower}>✿</span>
                     </div>
-
-                    <div
-                        className="cute-pipe pipe-bottom"
-                        style={{
-                        left: `${pipe.x}px`,
-                        top: `${pipe.topHeight + pipe.gap}px`,
-                        }}
-                    >
-                        <span className="pipe-flower flower-two">✿</span>
+                    <div className={`${styles.pipe} ${styles.bottom}`} style={{ left: pipe.x, top: pipe.topHeight + pipe.gap }}>
+                        <span className={styles.flower}>✿</span>
                     </div>
                 </div>
             ))}
 
             {!started && !gameOver && (
-                <div className="game-message">
-                    <h2>flappy duck</h2>
-                    <p>press space or click to fly</p>
+                <div className={styles.message}>
+                    <div className={styles.card}>
+                        <h3>Flappy Duck</h3>
+                        <p>Press Space or click to fly</p>
+                    </div>
                 </div>
             )}
 
             {gameOver && (
-                <div className="game-message game-over">
-                <h2>game over</h2>
-                <p>score: {score}</p>
-                <button type="button" onClick={restart}>
-                    restart
-                </button>
+                <div className={styles.message}>
+                    <div className={styles.card}>
+                        <h3>Game over</h3>
+                        <p>score: {score}</p>
+                        <button type="button" onMouseDown={(event) => event.stopPropagation()} onClick={restart}>
+                            Restart
+                        </button>
+                    </div>
                 </div>
             )}
         </div>

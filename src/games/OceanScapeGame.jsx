@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import oceanBackgroundImg from './assets/ocean.png'
-import bubbleImg from './assets/animals/bubble.png'
-import bubblesImg from './assets/animals/bubbles.png'
-import treasureImg from './assets/animals/treasure.png'
+import bubbleImg from './images/bubble.webp'
+import bubblesImg from './images/bubbles.webp'
+import oceanBackgroundImg from './images/ocean.webp'
+import treasureImg from './images/treasure.webp'
+import styles from './OceanScapeGame.module.css'
+import { readNumber, saveNumber } from './savedNumber'
 
-const leftAnimalImages = import.meta.glob('./assets/animals/left/*.png', {
+const leftAnimalImages = import.meta.glob('./images/left/*.webp', {
     eager: true,
     import: 'default',
 })
 
-const rightAnimalImages = import.meta.glob('./assets/animals/right/*.png', {
+const rightAnimalImages = import.meta.glob('./images/right/*.webp', {
     eager: true,
     import: 'default',
 })
 
 function getAnimalImage(name, direction) {
     const folder = direction === 'right' ? rightAnimalImages : leftAnimalImages
-    return folder[`./assets/animals/${direction}/${name}.png`]
+    return folder[`./images/${direction}/${name}.webp`]
 }
 
 const GAME_WIDTH = 760
@@ -88,7 +90,7 @@ function makeStartingSwimmers(gameWidth = GAME_WIDTH) {
 }
 
 export default function OceanScapeGame() {
-    const [coins, setCoins] = useState(() => Number(localStorage.getItem('oceanCoins') || 0))
+    const [coins, setCoins] = useState(() => readNumber('oceanCoins'))
     const [swimmers, setSwimmers] = useState(makeStartingSwimmers)
     const [bubbles, setBubbles] = useState(() => Array.from({ length: 10 }, (_, index) => makeBubble(index)))
     const [coinBursts, setCoinBursts] = useState([])
@@ -98,24 +100,33 @@ export default function OceanScapeGame() {
     const gameRef = useRef(null)
     const swimmersRef = useRef(swimmers)
     const bubblesRef = useRef(bubbles)
-    const lastFishSpawnRef = useRef(performance.now())
-    const lastVisitorSpawnRef = useRef(performance.now())
+    const lastFishSpawnRef = useRef(0)
+    const lastVisitorSpawnRef = useRef(0)
     const lastMouseBubbleRef = useRef(0)
 
     const awardCoins = (amount) => {
         setCoins((currentCoins) => {
             const nextCoins = currentCoins + amount
-            localStorage.setItem('oceanCoins', String(nextCoins))
+            saveNumber('oceanCoins', nextCoins)
             return nextCoins
         })
     }
 
     const getPointInGame = (event) => {
         const rect = gameRef.current.getBoundingClientRect()
+        const scale = rect.width / gameRef.current.offsetWidth // the whole stage is scaled to fit the window
+        let { clientX, clientY } = event
+
+        // Pressed from the keyboard, so there is no pointer: use the middle of the button.
+        if (event.type === 'click' && event.detail === 0) {
+            const button = event.currentTarget.getBoundingClientRect()
+            clientX = button.left + button.width / 2
+            clientY = button.top + button.height / 2
+        }
 
         return {
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
+            x: (clientX - rect.left) / scale,
+            y: (clientY - rect.top) / scale,
         }
     }
 
@@ -184,7 +195,7 @@ export default function OceanScapeGame() {
     }
 
     const handleOceanPointerMove = (event) => {
-        const now = performance.now()
+        const now = event.timeStamp
 
         if (now - lastMouseBubbleRef.current < 70) return
 
@@ -214,6 +225,8 @@ export default function OceanScapeGame() {
     useEffect(() => {
         let animationFrame
         let lastTime = performance.now()
+        lastFishSpawnRef.current = lastTime
+        lastVisitorSpawnRef.current = lastTime
 
         const tick = (time) => {
             const delta = Math.min((time - lastTime) / 16.67, 2)
@@ -325,21 +338,22 @@ export default function OceanScapeGame() {
     return (
         <div
             ref={gameRef}
-            className="ocean-game"
-            aria-label="Ocean treasure mini scene"
+            className={styles.game}
+            role="group"
+            aria-label="Oceanscape"
             onPointerMove={handleOceanPointerMove}
         >
-            <img src={oceanBackgroundImg} alt="" className="ocean-background" />
+            <img src={oceanBackgroundImg} alt="" className={styles.background} />
 
-            <div className="ocean-hud">
+            <div className={styles.hud}>
                 <span>coins: {coins}</span>
-                <small>click fish · open treasure chest</small>
+                <small>click the fish, open the treasure</small>
             </div>
 
             {mouseBubbles.map((bubble) => (
                 <span
                     key={bubble.id}
-                    className="mouse-bubble"
+                    className={styles.trail}
                     style={{
                         left: `${bubble.x}px`,
                         top: `${bubble.y}px`,
@@ -354,7 +368,7 @@ export default function OceanScapeGame() {
                     key={bubble.id}
                     src={bubble.img}
                     alt=""
-                    className="ocean-bubble"
+                    className={styles.bubble}
                     style={{
                         left: `${bubble.x}px`,
                         top: `${bubble.y}px`,
@@ -367,7 +381,8 @@ export default function OceanScapeGame() {
                 <button
                     key={swimmer.id}
                     type="button"
-                    className={`swimmer-button ${swimmer.kind === 'visitor' ? 'visitor-button' : 'fish-button'}`}
+                    tabIndex={-1} // they swim out of view, so the keyboard gets the treasure chest instead
+                    className={`${styles.swimmer} ${swimmer.kind === 'visitor' ? styles.visitor : ''}`}
                     style={{
                         left: `${swimmer.x}px`,
                         top: `${swimmer.y}px`,
@@ -377,27 +392,23 @@ export default function OceanScapeGame() {
                     onClick={(event) => tapSwimmer(event, swimmer)}
                     aria-label={`Tap ${swimmer.animalName}`}
                 >
-                    <img
-                        src={swimmer.img}
-                        alt=""
-                        className={`ocean-swimmer ${swimmer.kind === 'visitor' ? 'ocean-visitor' : 'ocean-fish'}`}
-                    />
+                    <img src={swimmer.img} alt="" />
                 </button>
             ))}
 
             <button
                 type="button"
-                className="treasure-button"
+                className={styles.treasure}
                 onClick={collectTreasure}
                 aria-label="Open treasure chest and collect coins"
             >
-                <img src={treasureImg} alt="Treasure chest" />
+                <img src={treasureImg} width="386" height="396" alt="" />
             </button>
 
             {coinBursts.map((burst) => (
                 <span
                     key={burst.id}
-                    className="coin-burst"
+                    className={styles.coins}
                     style={{
                         left: `${burst.x}px`,
                         top: `${burst.y}px`,
@@ -410,7 +421,7 @@ export default function OceanScapeGame() {
             {sparkles.map((sparkle) => (
                 <span
                     key={sparkle.id}
-                    className="ocean-sparkle"
+                    className={styles.word}
                     style={{
                         left: `${sparkle.x}px`,
                         top: `${sparkle.y}px`,

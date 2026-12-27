@@ -442,20 +442,91 @@ test.describe('scroll version', () => {
     expect((await element.boundingBox()).x - before.x).toBeGreaterThan(50)
   })
 
-  test('pressing the power button twice quickly leaves the contact links in place', async ({ page }) => {
+  const openContact = async (page) => {
     await open(page, '/?at=1000')
     await expect.poll(() => timeline(page)).toBe(1000)
     const screen = page.locator('[data-contact-screen]')
-    const running = () => screen.evaluate((el) => el.getAnimations().length)
     const power = page.getByRole('button', { name: 'Power button' })
-    await power.click()
-    await power.click()
-    expect(await running()).toBe(1)
-    await page.waitForTimeout(3000)
-    expect(await running()).toBe(0)
+    const shows = async (channel) => {
+      await expect(screen).toHaveAttribute('data-contact-screen', channel)
+      await expect.poll(() => screen.evaluate((el) => el.getAnimations().length)).toBe(0)
+    }
+    return { screen, power, shows }
+  }
+  const expectContactLinks = async (screen) => {
     for (const name of ['kayleehenry162@gmail.com', 'GitHub', 'LinkedIn']) {
       await expect(screen.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
     }
+  }
+
+  test('the power button goes contact, off, Flappy Duck, off, contact', async ({ page }) => {
+    const requests = []
+    page.on('request', (request) => requests.push(request.url()))
+    const { screen, power, shows } = await openContact(page)
+    await expectContactLinks(screen)
+    expect(requests.filter((url) => /Flappy|duck|sky/.test(url))).toEqual([])
+    await power.click()
+    await shows('off')
+    await expect(screen).toBeHidden()
+    await expect(power).toHaveAttribute('aria-pressed', 'false')
+    await power.click()
+    await shows('game')
+    await expect(screen.getByRole('application')).toBeInViewport({ ratio: 0.99 })
+    await expect(screen.getByRole('link')).toHaveCount(0)
+    await power.click()
+    await shows('off')
+    await expect(screen.getByRole('application')).toHaveCount(0)
+    await power.click()
+    await shows('contact')
+    await expectContactLinks(screen)
+  })
+
+  test('pressing the power button twice quickly counts once', async ({ page }) => {
+    const { power, shows } = await openContact(page)
+    await power.dblclick()
+    await shows('off')
+    await page.waitForTimeout(700)
+    await shows('off')
+  })
+
+  test('Flappy Duck fills the TV and plays from the keyboard without scrolling the page', async ({ page }) => {
+    const { screen, power, shows } = await openContact(page)
+    await power.press('Enter')
+    await shows('off')
+    await power.press('Enter')
+    await shows('game')
+    const game = screen.getByRole('application')
+    await expect(game).toBeFocused()
+    const [outer, inner] = [await screen.boundingBox(), await game.boundingBox()]
+    for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(outer[side] - inner[side])).toBeLessThan(1)
+    const hint = game.getByText('Press Space or click to fly')
+    await expect(hint).toHaveCSS('color', 'rgb(35, 25, 66)') // not the contact screen's white, on a white card
+    await page.keyboard.press('Space')
+    await expect(hint).toHaveCount(0)
+    await expect(game.getByRole('heading', { name: 'Game over' })).toBeVisible()
+    await game.getByRole('button', { name: 'Restart' }).click()
+    await expect(hint).toBeVisible()
+    await game.click({ position: { x: 700, y: 60 } })
+    await expect(hint).toHaveCount(0)
+    expect(await timeline(page)).toBe(1000)
+  })
+
+  test('scrolling away turns the TV back to the contact screen', async ({ page }) => {
+    const { screen, power, shows } = await openContact(page)
+    const leaveAndReturn = async () => {
+      await scrollToPosition(page, 865)
+      await scrollToPosition(page, 1000)
+      await shows('contact')
+      await expectContactLinks(screen)
+    }
+    await power.click()
+    await shows('off')
+    await leaveAndReturn()
+    await power.click()
+    await shows('off')
+    await power.click()
+    await shows('game')
+    await leaveAndReturn()
   })
 
   /** Whether the focused element is inside the window and nothing covers its middle. */

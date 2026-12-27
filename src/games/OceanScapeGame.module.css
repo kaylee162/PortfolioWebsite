@@ -1,0 +1,170 @@
+.game {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #74d8f7;
+  color: var(--ink);
+  user-select: none;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  z-index: 6;
+  display: grid;
+  padding: 10px 14px 6px;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.hud small {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.bubble,
+.trail {
+  position: absolute;
+  pointer-events: none;
+}
+
+.bubble {
+  z-index: 1;
+  height: auto;
+  opacity: 0.72;
+  animation: wiggle 1.9s ease-in-out infinite alternate;
+}
+
+.trail {
+  z-index: 4;
+  background: rgb(255 255 255 / 0.2);
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  animation: trail 0.65s ease-out forwards;
+}
+
+.swimmer {
+  position: absolute;
+  z-index: 3;
+  animation: bob 1.8s ease-in-out infinite alternate;
+}
+
+.visitor {
+  z-index: 2;
+  animation-duration: 2.4s;
+}
+
+.swimmer img,
+.treasure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  transition: transform 0.14s;
+}
+
+.swimmer:hover img,
+.treasure:hover img {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.swimmer:active img,
+.treasure:active img {
+  transform: scale(0.95);
+}
+
+.treasure {
+  position: absolute;
+  right: 36%;
+  bottom: 30px;
+  z-index: 5;
+  width: 105px;
+}
+
+.treasure:focus-visible {
+  outline-color: var(--paper);
+}
+
+.coins,
+.word {
+  position: absolute;
+  z-index: 7;
+  padding: 5px 8px 1px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.coins {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  animation: coins 0.9s ease-out forwards;
+}
+
+.word {
+  margin-top: -18px; /* clear of the coins label */
+  background: var(--ink);
+  color: var(--paper);
+  animation: word 0.9s ease-out forwards;
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes wiggle {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: translateX(8px) scale(1.04);
+  }
+}
+
+@keyframes trail {
+  from {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -120%) scale(1.4);
+  }
+}
+
+@keyframes coins {
+  from {
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -140%) scale(1.18);
+  }
+}
+
+@keyframes word {
+  to {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.14);
+  }
+}
