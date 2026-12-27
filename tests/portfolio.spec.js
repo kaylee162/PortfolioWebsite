@@ -66,6 +66,18 @@ test.describe('simple version', () => {
     })
   }
 
+  test('Escape closes the phone menu and returns to its button', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 })
+    await page.goto('/')
+    const button = page.getByRole('button', { name: 'Menu' })
+    await button.press('Enter')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Skills' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(button).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Skills' })).toBeHidden()
+  })
+
   test('each KAYLEE key jumps to its project and is big enough to tap', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -180,6 +192,14 @@ test.describe('scroll version', () => {
     })
   }
 
+  test('the folders on the computer screen can be clicked', async ({ page }) => {
+    for (const [name, target] of [['Skills', 135], ['Projects', 472.5], ['About', 865]]) {
+      await open(page)
+      await page.locator('[data-part="glass"]').getByRole('button', { name }).click()
+      await expect.poll(async () => Math.abs((await position(page)) - target), { timeout: 8000 }).toBeLessThan(2)
+    }
+  })
+
   test('focusing a key never scrolls the stage', async ({ page }) => {
     await open(page)
     const keys = page.getByTestId('kaylee-key')
@@ -231,6 +251,19 @@ test.describe('scroll version', () => {
   const scrollToPosition = async (page, target) => {
     await page.evaluate((to) => scrollTo(0, (to / 1000) * (document.documentElement.scrollHeight - innerHeight)), target)
     await expect.poll(async () => Math.abs((await timeline(page)) - target), { intervals: [50] }).toBeLessThan(0.001)
+  }
+
+  // Baselines are Kaylee's approved look. After an approved change: npx playwright test -g "approved look" -u
+  for (const at of [0, 135, 270, 380, 472.5, 747.5, 865, 1000]) {
+    test(`position ${at} matches the approved look`, async ({ page }) => {
+      await open(page, `/?at=${at}`)
+      await scrollToPosition(page, at)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await Promise.all([...document.images].map((image) => image.decode()))
+      })
+      await expect(page).toHaveScreenshot(`at-${at}.png`, { maxDiffPixelRatio: 0.01 })
+    })
   }
 
   test('about and contact look the same scrolling down and back up', async ({ page }) => {
@@ -423,6 +456,44 @@ test.describe('scroll version', () => {
     for (const name of ['kayleehenry162@gmail.com', 'GitHub', 'LinkedIn']) {
       await expect(screen.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
     }
+  })
+
+  /** Whether the focused element is inside the window and nothing covers its middle. */
+  const focusIsShowing = (page) =>
+    page.evaluate(() => {
+      const element = document.activeElement
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })
+
+  for (const at of [0, 60, 270, 400, 472.5, 747.5, 780, 865, 940, 1000]) {
+    test(`Tab never lands on anything out of sight, starting at ${at}`, async ({ page }) => {
+      await open(page, `/?at=${at}`)
+      await expect.poll(async () => Math.abs((await timeline(page)) - at)).toBeLessThan(0.1)
+      await page.evaluate(() => {
+        document.querySelector('main').tabIndex = -1
+        document.querySelector('main').focus({ preventScroll: true })
+      })
+      let stops = 0
+      for (; stops < 30; stops++) {
+        await page.keyboard.press('Tab')
+        if (await page.evaluate(() => !document.activeElement.closest('main'))) break
+        await expect.poll(() => focusIsShowing(page), { message: `stop ${stops}` }).toBe(true)
+        expect(await page.getByTestId('viewport').evaluate((el) => [el.scrollTop, el.scrollLeft])).toEqual([0, 0])
+      }
+      if (at !== 865) expect(stops).toBeGreaterThan(0) // the about windows have nothing to press
+      expect(stops).toBeLessThan(30)
+    })
+  }
+
+  test('the skip link is first and leads to the first project', async ({ page }) => {
+    await open(page)
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Skip to projects' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => Math.abs((await timeline(page)) - 472.5), { timeout: 8000 }).toBeLessThan(2)
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Play it for Beyond the Sky' })).toBeFocused()
   })
 
   for (const [name, setUp] of [

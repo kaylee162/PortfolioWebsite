@@ -13,7 +13,7 @@ import Tube from './Tube'
  */
 export default function Computer({ onNavigate }) {
   return (
-    <div className={styles.perspective}>
+    <div data-anchor="home" className={styles.perspective}>
       <div data-camera="move" className={styles.group}>
         <div data-camera="tilt" className={styles.group}>
           <div data-camera="turn" className={styles.group}>

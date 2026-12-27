@@ -33,7 +33,7 @@ export default function ContactScreen() {
 
   return (
     // The stage sits inside the wipe, so the computer never shows above the orange in tall windows.
-    <section data-contact className={styles.background}>
+    <section data-contact data-anchor="contact" className={styles.background}>
       <Stage>
         <div data-contact-computer className={styles.computer}>
           <div className={styles.shell} />
