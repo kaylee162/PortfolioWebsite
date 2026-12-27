@@ -27,3 +27,7 @@ dist-ssr
 # npm create vite@latest kaylee-portfolio-v2 -- --template react
 # npm install tailwindcss @tailwindcss/vite
 # npm install react-router-dom framer-motion lucide-react
+
+# Local redesign notes, not for GitHub
+/CLAUDE.md
+/docs/
