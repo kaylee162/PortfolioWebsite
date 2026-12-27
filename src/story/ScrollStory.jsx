@@ -33,6 +33,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
   const readoutRef = useRef(null)
   const startRef = useRef(initialSection)
   const [openDemo, setOpenDemo] = useState(null)
+  const [powerPresses, setPowerPresses] = useState(0)
 
   useStageScale(viewportRef)
 
@@ -81,7 +82,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         ...buildDesktop(tl, viewport),
         ...buildProjects(tl, projectWindows, closeProject),
         ...buildAbout(tl, aboutWindows, aboutDragging.reset),
-        ...buildContact(tl, viewport),
+        ...buildContact(tl, viewport, () => setPowerPresses(0)),
       ])
       tl.set({}, {}, TIMELINE_LENGTH) // pins the length
       const stopFollowing = followScroll(tl)
@@ -118,7 +119,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         <Desktop onNavigate={onNavigate} />
         <ProjectWindows openDemo={openDemo} onOpenDemo={setOpenDemo} />
         <AboutWindows />
-        <ContactScreen />
+        <ContactScreen press={powerPresses} onPress={setPowerPresses} />
         {import.meta.env.DEV && <output ref={readoutRef} className={styles.readout} aria-hidden="true" />}
       </div>
     </main>

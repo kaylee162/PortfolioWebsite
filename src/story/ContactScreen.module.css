@@ -38,6 +38,25 @@
   color: var(--paper);
 }
 
+/* Only the dark bezel shows. */
+.screen[data-contact-screen='off'] {
+  visibility: hidden;
+}
+
+.screen[data-contact-screen='off'] ~ .light {
+  opacity: 0.15;
+}
+
+/* The game is made for 430px of height, so it is scaled up to the screen's 500. */
+.game {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 832.4px;
+  transform: scale(1.163);
+  transform-origin: 0 0;
+}
+
 .content {
   position: relative;
   padding: 44px 60px;
@@ -98,6 +117,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--k4);
+  transition: opacity 0.2s;
 }
 
 .slot {

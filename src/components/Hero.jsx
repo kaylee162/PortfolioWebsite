@@ -3,8 +3,8 @@ import { useRef, useCallback } from 'react'
 import { Sparkles } from 'lucide-react'
 import WindowFrame from './WindowFrame'
 import HeroProfileCard from './HeroProfileCard'
-import FlappyDuckGame from '../FlappyDuckGame'
-import OceanScapeGame from '../OceanScapeGame'
+import FlappyDuckGame from '../games/FlappyDuckGame'
+import OceanScapeGame from '../games/OceanScapeGame'
 
 const heroCards = ['profile', 'flappy-duck', 'oceanscape']
 
