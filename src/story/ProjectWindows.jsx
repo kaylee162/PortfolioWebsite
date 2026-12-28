@@ -1,12 +1,12 @@
 import ProjectContent from '../components/ProjectContent'
 import Window from '../components/Window/Window'
 import { COLORS, projects } from '../data/projects'
-import { PROJECT_CORNERS, PROJECT_WINDOW } from '../lib/choreography'
+import { PROJECT_CORNERS, projectWindow } from '../lib/choreography'
 import styles from './ProjectWindows.module.css'
 import Stage from './Stage'
 
-/** openDemo is the id of the project whose demo is running, or null. */
-export default function ProjectWindows({ openDemo, onOpenDemo }) {
+/** openDemo and activeProject are project ids, or null: the demo that is running, and the window on top. */
+export default function ProjectWindows({ load, activeProject, openDemo, onOpenDemo }) {
   return (
     <Stage>
       <section id="projects" tabIndex={-1}>
@@ -24,9 +24,11 @@ export default function ProjectWindows({ openDemo, onOpenDemo }) {
               style={{ left, top }}
             >
               <div data-drag>
-                <Window title={project.kind} color={COLORS[i]} {...PROJECT_WINDOW}>
+                <Window title={project.kind} color={COLORS[i]} {...projectWindow(i)}>
                   <ProjectContent
                     project={project}
+                    load={load}
+                    active={activeProject === project.id}
                     demoOpen={demoOpen}
                     onToggleDemo={() => onOpenDemo(demoOpen ? null : project.id)}
                   />

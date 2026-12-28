@@ -8,6 +8,12 @@
   border-bottom: var(--border);
 }
 
+/* These set their own height until the window is wide. */
+.screens,
+.game {
+  aspect-ratio: auto;
+}
+
 .text {
   display: flex;
   flex-direction: column;
@@ -69,6 +75,11 @@
     aspect-ratio: auto;
     border-right: var(--border);
     border-bottom: 0;
+  }
+
+  /* 720 x 480 is exactly three times a Game Boy Advance screen, so its pixels stay even. */
+  .game {
+    width: 725px;
   }
 
   .text {

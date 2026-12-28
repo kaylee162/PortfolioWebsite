@@ -21,6 +21,9 @@ export const ANCHORS = {
 /** How long one scroll takes to reach the next checkpoint, in milliseconds. Longer trips take longer. */
 export const glideLength = (units) => 500 + units * 9
 
+/** A project's recording starts once its window has been on top this long, in milliseconds, so passing by plays nothing. */
+export const PLAY_DELAY = 500
+
 /** Each section's menu item lights up from this position on. */
 const SECTION_STARTS = [
   [930, 'contact'],
@@ -211,7 +214,10 @@ export const FOLDER_EXIT = [
 export const folderCenter = (i) => ({ x: -605, y: -330 + i * 132 })
 
 /** Top left corner of each project window, from the center of the stage. */
-export const PROJECT_WINDOW = { width: 1100, height: 560 }
+const PROJECT_WINDOW = { width: 1100, height: 560 }
+/** Tall enough for a 720 x 480 screen and the bar under it. */
+const GAME_WINDOW = { width: 1100, height: 586 }
+export const projectWindow = (i) => (projects[i].playable ? GAME_WINDOW : PROJECT_WINDOW)
 export const PROJECT_CORNERS = [
   [-470, -320],
   [-420, -288],
@@ -237,8 +243,8 @@ export function projectAt(position) {
 export const ABOUT_WINDOWS = [
   { x: -640, y: -352, width: 760, height: 560, tilt: -1.5 },
   { x: 176, y: -330, width: 400, height: 410, tilt: 3 },
-  { x: 330, y: 50, width: 340, height: 270, tilt: -4 },
-  { x: 20, y: 150, width: 310, height: 250, tilt: 4 },
+  { x: 310, y: 40, width: 380, height: 320, tilt: -4 },
+  { x: -10, y: 160, width: 310, height: 230, tilt: 4 },
 ]
 export const ABOUT_ORIGIN = { x: 0, y: 420 }
 export const aboutOpensAt = (j) => 795 + j * 11

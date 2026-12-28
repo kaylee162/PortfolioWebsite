@@ -10,6 +10,7 @@ export const projects = [
       { label: 'Play it', href: 'https://kaylee162.github.io/BeyondTheSkySite/' },
       { label: 'Code', href: 'https://github.com/kaylee162/BeyondTheSky' },
     ],
+    playable: true, // Runs in the window, only when someone clicks to play.
   },
   {
     id: 'garmin-analyzer',
@@ -17,7 +18,7 @@ export const projects = [
     kind: 'Training dashboard',
     blurb: 'My own Garmin data, minus the clutter. It shows trends over time, compares any two workouts side by side, and builds a week-by-week race plan from my actual fitness.',
     stack: ['Python', 'FastAPI', 'React', 'Postgres'],
-    links: [], // Private on purpose: every page needs a password.
+    links: [{ label: 'Visit', href: 'https://garminanalyzer.vercel.app' }],
   },
   {
     id: 'buzzedin',
@@ -29,9 +30,9 @@ export const projects = [
   },
   {
     id: 'gt-photography',
-    title: 'GT Photography',
+    title: 'Photography GT',
     kind: 'Photography club site',
-    blurb: 'A gallery-first home for the Georgia Tech Photography Club, built to show off student photos and get new members to their first walk.',
+    blurb: 'A gallery-first home for Georgia Tech\'s photography club, built to show off student photos and get new members to their first walk.',
     stack: ['Next.js', 'TypeScript', 'Tailwind', 'Motion'],
     links: [
       { label: 'Visit', href: 'https://photography-gt.vercel.app' },
@@ -65,8 +66,8 @@ export const projects = [
 
 export const LETTERS = ['K', 'A', 'Y', 'L', 'E', 'E']
 export const COLORS = [
-  { bg: 'var(--k1)', text: '#fff' },
-  { bg: 'var(--k2)', text: 'var(--ink)' },
+  { bg: 'var(--k1)', text: 'var(--ink)' },
+  { bg: 'var(--k2)', text: '#fff' },
   { bg: 'var(--k3)', text: 'var(--ink)' },
   { bg: 'var(--k4)', text: '#fff' },
   { bg: 'var(--k5)', text: 'var(--ink)' },

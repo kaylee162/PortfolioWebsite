@@ -12,6 +12,7 @@ There's a hidden game too. Try the power button at the end.
 
 - **Scrolling drives everything.** One [anime.js](https://animejs.com) timeline, exactly 1000 units long, follows the scrollbar. Scrolling back up plays it all in reverse.
 - **Each scroll goes to the next stop.** The scene glides to the next skill, project, or section and rests there. The scrollbar and menu still go anywhere.
+- **Projects open in place.** Each window shows real screenshots, a short recording, or a demo. *Beyond the Sky* runs in the page on [mGBA](https://mgba.io) compiled to WebAssembly. Recordings wait until their window is on top, and the game until someone clicks to play.
 - **The 3D is plain CSS.** There is no canvas or WebGL, so the text stays sharp, clickable, and readable by screen readers.
 - **There are two versions with the same content.** Larger screens get the scroll story. Phones, small windows, and anyone who prefers reduced motion get a normal scrolling page that never downloads the animation code. A "Simple view" button switches between them.
 
@@ -54,7 +55,7 @@ src/
   styles/       colors, fonts, and base styles
 ```
 
-To add or reorder projects, edit `src/data/projects.js`. Colors and letters follow the order.
+To add or reorder projects, edit `src/data/projects.js`. Their screenshots and recordings are listed in `src/data/galleries.js`. Colors and letters follow the order.
 
 ## Contact
 

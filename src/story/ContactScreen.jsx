@@ -1,10 +1,10 @@
 import { lazy, Suspense, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { Halftone } from '../components/HalftoneDefs'
+import ContactLinks from '../components/ContactLinks'
 import Disk from '../components/icons/Disk'
 import PowerIcon from '../components/icons/PowerIcon'
-import TextLink from '../components/TextLink'
-import { contact, links } from '../data/links'
+import { contact } from '../data/links'
 import styles from './ContactScreen.module.css'
 import Stage from './Stage'
 
@@ -66,13 +66,7 @@ export default function ContactScreen({ press, onPress }) {
               <div className={styles.content}>
                 <h2>{contact.heading}</h2>
                 <p>{contact.body}</p>
-                <ul className={styles.links}>
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <TextLink href={link.href}>{link.label}</TextLink>
-                    </li>
-                  ))}
-                </ul>
+                <ContactLinks className={styles.links} />
               </div>
             )}
           </div>
@@ -80,7 +74,7 @@ export default function ContactScreen({ press, onPress }) {
             type="button"
             aria-label="Power button"
             aria-pressed={channel !== 'off'}
-            className={styles.power}
+            className={`${styles.power} ${press === 0 ? styles.inviting : ''}`}
             onClick={pressPower}
           >
             <PowerIcon width="36" height="36" />

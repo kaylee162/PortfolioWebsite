@@ -7,7 +7,7 @@ export function buildProjects(tl, windows, onClose) {
     const [x, y] = c.PROJECT_CORNERS[i]
     const range = springWindow(tl, element, {
       from: c.folderCenter(i),
-      box: { x, y, ...c.PROJECT_WINDOW },
+      box: { x, y, ...c.projectWindow(i) },
       opensAt: c.projectOpensAt(i),
       closesAt: c.projectClosesAt(i),
     })

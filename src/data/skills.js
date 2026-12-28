@@ -2,27 +2,27 @@
 export const skills = [
   {
     part: 'glass',
-    title: 'The screen is design',
-    body: "It's the only part most people ever see, so I start here. Figma first, then I click around until nothing feels off.",
+    title: 'Design, front and center',
+    body: 'I start with what people see. Prototyping in Figma, then refining until every interaction feels right.',
   },
   {
     part: 'keyboard',
-    title: 'The keyboard is the front end',
-    body: 'React, TypeScript, Next.js, Vue, Tailwind. Press something and it should answer right away.',
+    title: 'Frontend at my fingertips',
+    body: 'I build fast, responsive interfaces with React, TypeScript, Next.js, Vue, and Tailwind.',
   },
   {
     part: 'tube',
-    title: 'The picture tube is motion',
-    body: 'It moves constantly so the picture feels still. Good animation does the same: you notice the thing, not the trick.',
+    title: 'Motion that brings it to life',
+    body: 'I create purposeful animation that guides attention without getting in the way.',
   },
   {
     part: 'board',
-    title: 'The board is the back end',
-    body: 'Python, Java, C#, Node, SQL. Everything on the screen is a promise this part has to keep.',
+    title: 'Backend behind the scenes',
+    body: 'I handle the logic and data behind every screen, built with Python, Java, C#, Node, and SQL.',
   },
   {
     part: 'disks',
-    title: 'The disks are the work',
-    body: "Six letters, six projects. Keep scrolling and I'll load them up.",
+    title: 'My projects, ready to load',
+    body: 'Explore some of my projects spanning design, games, and full-stack development. Keep scrolling to open each one.',
   },
 ]
