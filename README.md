@@ -6,23 +6,23 @@
 
 A portfolio told by a retro computer. As you scroll, it comes apart to show my skills, snaps back together, and pulls you through its screen onto a desktop where each project opens from its own folder.
 
-There's a hidden game too. Try the power button at the end.
+Press a letter of KAYLEE on the keyboard to jump straight to a project, or drag the windows around by their title bars. There's a hidden game too. Try the power button at the end.
 
 ## How it works
 
 - **Scrolling drives everything.** One [anime.js](https://animejs.com) timeline, exactly 1000 units long, follows the scrollbar. Scrolling back up plays it all in reverse.
 - **Each scroll goes to the next stop.** The scene glides to the next skill, project, or section and rests there. The scrollbar and menu still go anywhere.
 - **Projects open in place.** Each window shows real screenshots, a short recording, or a demo. *Beyond the Sky* runs in the page on [mGBA](https://mgba.io) compiled to WebAssembly. Recordings wait until their window is on top, and the game until someone clicks to play.
-- **The 3D is plain CSS.** There is no canvas or WebGL, so the text stays sharp, clickable, and readable by screen readers.
-- **There are two versions with the same content.** Larger screens get the scroll story. Phones, small windows, and anyone who prefers reduced motion get a normal scrolling page that never downloads the animation code. A "Simple view" button switches between them.
+- **The 3D is plain CSS.** The computer is made of regular page elements, not canvas or WebGL, so the text stays sharp, clickable, and readable by screen readers.
+- **There are two versions with the same content.** Larger screens get the scroll story. Phones, small windows, and anyone who prefers reduced motion get a normal scrolling page that never downloads the animation code. On larger screens, a "Simple view" button in the menu bar switches between them.
 
 ## Built with
 
-React 18, Vite 8, anime.js 5, CSS Modules, Tailwind CSS 3, and Playwright for tests. Deployed on Vercel from `main`.
+React 18, Vite 8, anime.js 5, CSS Modules, Tailwind CSS 3, mGBA (WebAssembly), and Playwright for tests. Deployed on Vercel from `main`.
 
 ## Run it locally
 
-You need Node 20.19 or newer.
+You need Node 20.19 or newer in the 20 line, or 22.12 and up.
 
 ```bash
 git clone https://github.com/kaylee162/PortfolioWebsite.git
@@ -51,8 +51,10 @@ src/
   components/   pieces both versions use: menu bar, windows, icons, artwork
   story/        the scroll version
   simple/       the simple version
-  games/        the hidden game
+  games/        the hidden Flappy Duck game and the Game Boy player
   styles/       colors, fonts, and base styles
+tests/          Playwright tests and their reference screenshots
+scripts/        the placeholder check
 ```
 
 To add or reorder projects, edit `src/data/projects.js`. Their screenshots and recordings are listed in `src/data/galleries.js`. Colors and letters follow the order.
