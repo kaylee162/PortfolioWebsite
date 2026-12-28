@@ -17,12 +17,12 @@
   --shell-dark: #b97908;
 
   /* KAYLEE, in order. Used by keys, disks, folders, and window title bars. */
-  --k1: #ee4b2b;  /* K  orange, white text */
-  --k2: #ffc22e;  /* A  yellow, ink text   */
-  --k3: #f58db8;  /* Y  pink,   ink text   */
-  --k4: #14724a;  /* L  green,  white text */
-  --k5: #7ccbf0;  /* E  blue,   ink text   */
-  --k6: #8447c9;  /* E  purple, white text */
+  --k1: #f58db8;  /* K  pink,    ink text   */
+  --k2: #ee4b2b;  /* A  orange,  white text */
+  --k3: #ffc22e;  /* Y  yellow,  ink text   */
+  --k4: #14724a;  /* L  green,   white text */
+  --k5: #7ccbf0;  /* E  blue,    ink text   */
+  --k6: #b8238f;  /* E  magenta, white text */
 
   --font-display: 'Arvo', Rockwell, serif;
   --font-body: 'Josefin Sans Variable', 'Josefin Sans', 'Century Gothic', system-ui, sans-serif;

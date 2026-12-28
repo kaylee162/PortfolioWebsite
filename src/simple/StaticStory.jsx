@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Halftone } from '../components/HalftoneDefs'
+import { OffTheClock, OnCampus } from '../components/AboutCards'
+import ContactLinks from '../components/ContactLinks'
 import Disk from '../components/icons/Disk'
 import PowerIcon from '../components/icons/PowerIcon'
 import Photo from '../components/Photo'
-import TextLink from '../components/TextLink'
 import Window from '../components/Window/Window'
 import { about } from '../data/about'
-import { contact, links } from '../data/links'
+import { contact } from '../data/links'
 import { COLORS, projects } from '../data/projects'
 import { skills } from '../data/skills'
 import { goToSection } from '../lib/goToSection'
@@ -26,12 +27,12 @@ function Hero({ onOpenProject }) {
       <h1 className={styles.name}>
         <span>Kaylee</span> <span>Henry</span>
       </h1>
-      <p className={styles.noteLeft}>Computer science on the inside, design on the outside.</p>
+      <p className={styles.noteLeft}>Equal parts engineer and artist, building software that&apos;s fun to use.</p>
       <div className={styles.computer}>
         <FlatComputer className="mx-auto block w-[88%]" />
         <Keyboard onOpenProject={onOpenProject} />
       </div>
-      <p className={styles.noteRight}>Press a key to open a project.</p>
+      <p className={styles.noteRight}>Press a key to jump to a project.</p>
     </section>
   )
 }
@@ -72,7 +73,7 @@ function About() {
   return (
     <section id="about" tabIndex={-1} className={`${styles.section} ${styles.about}`}>
       <Halftone color="cobalt" />
-      <Window title={about.heading} color={COLORS[0]} className={styles.aboutWindow}>
+      <Window title={about.heading} color={COLORS[1]} className={styles.aboutWindow}>
         <div className={styles.aboutBody}>
           <h2>{about.heading}</h2>
           <dl>
@@ -85,8 +86,14 @@ function About() {
           </dl>
         </div>
       </Window>
-      <Window title={about.windows[0]} color={{ bg: 'var(--pink)', text: 'var(--ink)' }} className={styles.photoWindow}>
+      <Window title={about.photo.title} color={{ bg: 'var(--pink)', text: 'var(--ink)' }} className={styles.photoWindow}>
         <Photo className="block w-full" />
+      </Window>
+      <Window title={about.offTheClock.title} color={COLORS[4]} className={styles.photoWindow}>
+        <OffTheClock />
+      </Window>
+      <Window title={about.onCampus.title} color={COLORS[2]} className={styles.photoWindow}>
+        <OnCampus />
       </Window>
     </section>
   )
@@ -101,13 +108,7 @@ function Contact() {
             <Halftone color="cobalt" />
             <h2>{contact.heading}</h2>
             <p>{contact.body}</p>
-            <ul className={styles.contactLinks}>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <TextLink href={link.href}>{link.label}</TextLink>
-                </li>
-              ))}
-            </ul>
+            <ContactLinks className={styles.contactLinks} />
           </div>
         </div>
         <div className={styles.controls} aria-hidden="true">

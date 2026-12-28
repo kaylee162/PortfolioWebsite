@@ -35,3 +35,6 @@ dist-ssr
 # Playwright output
 /test-results/
 /playwright-report/
+
+# Original screenshots and recordings, far too big for GitHub
+/Projects.zip

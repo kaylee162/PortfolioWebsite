@@ -1,5 +1,4 @@
-import CameraArt from '../components/art/CameraArt'
-import TentArt from '../components/art/TentArt'
+import { OffTheClock, OnCampus } from '../components/AboutCards'
 import Photo from '../components/Photo'
 import Window from '../components/Window/Window'
 import { about } from '../data/about'
@@ -24,20 +23,18 @@ function Specs() {
   )
 }
 
-const [photoTitle, cameraTitle, tentTitle] = about.windows
-
 // In stacking order, matching ABOUT_WINDOWS in choreography.js.
 const WINDOWS = [
-  { title: about.heading, color: COLORS[0], content: <Specs /> },
-  { title: photoTitle, color: { bg: 'var(--pink)', text: 'var(--ink)' }, content: <Photo className={styles.fill} /> },
-  { title: cameraTitle, color: COLORS[4], content: <CameraArt className={styles.fill} /> },
-  { title: tentTitle, color: COLORS[1], content: <TentArt className={styles.fill} /> },
+  { title: about.heading, color: COLORS[1], content: <Specs /> },
+  { title: about.photo.title, color: { bg: 'var(--pink)', text: 'var(--ink)' }, content: <Photo className={styles.fill} /> },
+  { title: about.offTheClock.title, color: COLORS[4], content: <OffTheClock /> },
+  { title: about.onCampus.title, color: COLORS[2], content: <OnCampus /> },
 ]
 
 export default function AboutWindows() {
   return (
     <Stage>
-      <section>
+      <section data-anchor="about">
         {WINDOWS.map(({ title, color, content }, j) => {
           const { x, y, width, height } = ABOUT_WINDOWS[j]
           return (

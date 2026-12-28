@@ -1,0 +1,66 @@
+.container {
+  container-type: inline-size;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 28px;
+  text-align: center;
+}
+
+.links .link {
+  font-size: 27px;
+  line-height: 44px;
+}
+
+.link:focus-visible {
+  outline-color: var(--paper);
+}
+
+.address {
+  display: none;
+}
+
+/* Where the addresses fit, and there is a pointer to hover with. */
+@media (hover: hover) {
+  .link:hover {
+    color: var(--shell);
+  }
+
+  @container (min-width: 840px) {
+    .links {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    /* Label and address share one spot, so swapping them moves nothing. */
+    .links .link {
+      display: grid;
+    }
+
+    .label,
+    .address {
+      display: block;
+      grid-area: 1 / 1;
+    }
+
+    .address {
+      font-size: 21px;
+      white-space: nowrap;
+      visibility: hidden;
+    }
+
+    .link:hover .label,
+    .link:focus-visible .label {
+      visibility: hidden;
+    }
+
+    .link:hover .address,
+    .link:focus-visible .address {
+      visibility: visible;
+    }
+  }
+}

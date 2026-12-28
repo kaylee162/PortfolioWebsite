@@ -51,6 +51,7 @@ export function followCheckpoints() {
     const direction = STEP_KEYS[event.key]
     if (!direction) return
     if (event.key === ' ' && event.target.closest('button, a')) return // Space presses it
+    if (event.target.closest('video')) return // its own controls use these keys
     event.preventDefault()
     if (!isGliding()) goToNext(event.key === ' ' && event.shiftKey ? -1 : direction)
   }

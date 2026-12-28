@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
+import { skills } from '../src/data/skills.js'
 
-const PROJECTS = ['Beyond the Sky', 'Garmin Analyzer', 'BuzzedIn', 'GT Photography', 'Trail Tales', 'Sidequests']
+const PROJECTS = ['Beyond the Sky', 'Garmin Analyzer', 'BuzzedIn', 'Photography GT', 'Trail Tales', 'Sidequests']
 
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 
@@ -28,7 +29,7 @@ test.describe('simple version', () => {
   test('external links open safely in a new tab', async ({ page }) => {
     await page.goto('/')
     const links = page.locator('a[href^="http"]')
-    await expect(links).toHaveCount(10)
+    await expect(links).toHaveCount(12)
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('href', /^https:\/\/[^/]+\.[a-z]+/)
       await expect(link).toHaveAttribute('target', '_blank')
@@ -255,7 +256,7 @@ test.describe('scroll version', () => {
     await open(page)
     const keys = page.getByTestId('kaylee-key')
     await expect(keys).toHaveText(['K', 'A', 'Y', 'L', 'E', 'E'])
-    const colors = ['238, 75, 43', '255, 194, 46', '245, 141, 184', '20, 114, 74', '124, 203, 240', '132, 71, 201']
+    const colors = ['245, 141, 184', '238, 75, 43', '255, 194, 46', '20, 114, 74', '124, 203, 240', '184, 35, 143']
     for (const [i, color] of colors.entries()) {
       await expect(keys.nth(i)).toHaveCSS('background-color', `rgb(${color})`)
     }
@@ -323,12 +324,12 @@ test.describe('scroll version', () => {
   })
 
   test('only one skill caption shows at a time, with its own part', async ({ page }) => {
-    for (const [at, title] of [[135, 'screen'], [180, 'keyboard'], [225, 'tube'], [270, 'board'], [315, 'disks']]) {
+    for (const [i, at] of [135, 180, 225, 270, 315].entries()) {
       await open(page, `/?at=${at}`)
       await expect.poll(async () => Math.abs((await timeline(page)) - at)).toBeLessThan(1)
       const visible = page.locator('[data-caption]').filter({ visible: true })
       await expect(visible).toHaveCount(1)
-      await expect(visible).toContainText(title)
+      await expect(visible).toContainText(skills[i].title)
     }
   })
 
@@ -452,7 +453,7 @@ test.describe('scroll version', () => {
       await page.evaluate(() => document.fonts.ready)
       const sizes = await page.locator('[data-project-window] [data-drag] > div').evaluateAll((all) =>
         all.map((el) => [el.scrollHeight - el.clientHeight, el.offsetWidth, el.offsetHeight]))
-      expect(sizes).toEqual(Array(6).fill([0, 1100, 560]))
+      expect(sizes).toEqual([[0, 1100, 586], ...Array(5).fill([0, 1100, 560])])
     }
   })
 
@@ -505,6 +506,93 @@ test.describe('scroll version', () => {
     await expect(project.locator('iframe')).toHaveCount(0)
   })
 
+  test('project pictures wait for the first scroll, and only the top recording downloads and plays', async ({ page }) => {
+    const files = []
+    page.on('request', (request) => /garmin-|buzzedin-|gt-photography-|trail-tales-/.test(request.url()) && files.push(request.url()))
+    await open(page)
+    await page.waitForLoadState('networkidle')
+    expect(files).toEqual([])
+    const videos = page.locator('[data-project-window] video')
+    await scrollToPosition(page, 527.5)
+    await expect.poll(() => files.length).toBeGreaterThan(0)
+    await page.waitForTimeout(700)
+    expect(files.filter((url) => url.includes('.mp4'))).toEqual([])
+    for (const [at, name] of [[637.5, 'gt-photography-demo'], [692.5, 'trail-tales-demo']]) {
+      await scrollToPosition(page, at)
+      await expect(videos).toHaveCount(1)
+      await expect(videos).toHaveAttribute('src', new RegExp(name))
+      await expect.poll(() => videos.evaluate((video) => !video.paused && video.currentTime > 0)).toBe(true)
+    }
+    await scrollToPosition(page, 865)
+    await expect(videos).toHaveCount(0)
+  })
+
+  for (const [i, count] of [[1, 3], [2, 3], [3, 2], [4, 3]]) {
+    test(`every picture of ${PROJECTS[i]} can be shown`, async ({ page }) => {
+      const at = 472.5 + i * 55
+      await open(page, `/?at=${at}`)
+      await scrollToPosition(page, at)
+      const buttons = page.locator('[data-project-window]').nth(i).locator('button[aria-pressed]')
+      await expect(buttons).toHaveCount(count)
+      for (const button of await buttons.all()) {
+        await button.click()
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect.poll(() => button.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true)
+      }
+    })
+  }
+
+  test('Beyond the Sky runs in its window, only while it has focus, and stops when the next window covers it', async ({ page }) => {
+    const files = []
+    page.on('request', (request) => /mgba|beyond-the-sky.*zip|GameBoyPlayer/.test(request.url()) && files.push(request.url()))
+    await open(page, '/?at=472.5')
+    await scrollToPosition(page, 472.5)
+    expect(files).toEqual([])
+    const project = page.locator('[data-project-window]').first()
+    await project.getByRole('button', { name: 'Click to play' }).click()
+    const game = project.getByRole('application')
+    await expect(game.locator('canvas[data-game-status="ready"]')).toBeVisible()
+    await expect(game).toBeFocused()
+    const picture = () => game.locator('canvas').evaluate((canvas) => canvas.toDataURL())
+    expect(await game.locator('canvas').evaluate((el) => [el.clientWidth, el.clientHeight])).toEqual([720, 480])
+    const first = await picture()
+    await expect.poll(async () => (await picture()) !== first).toBe(true)
+
+    await page.keyboard.press('ArrowDown', { delay: 100 })
+    await page.waitForTimeout(300)
+    expect(Math.abs((await timeline(page)) - 472.5)).toBeLessThan(0.1)
+
+    await project.getByRole('heading', { name: 'Beyond the Sky' }).click()
+    await expect(game.getByText('Click to keep playing')).toBeVisible()
+    await page.waitForTimeout(100)
+    const paused = await picture()
+    await page.waitForTimeout(400)
+    expect(await picture()).toBe(paused)
+
+    await page.keyboard.press('ArrowDown') // the page has its keys back
+    await expectRestAt(page, 527.5)
+    await expect(game).toHaveCount(0)
+  })
+
+  for (const [width, height] of [[1000, 600], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    test(`the running game exactly fills its screen in a ${width} x ${height} window`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await open(page, '/?at=472.5')
+      await expect.poll(async () => Math.abs((await timeline(page)) - 472.5)).toBeLessThan(0.1)
+      await page.getByRole('button', { name: 'Click to play' }).click()
+      const canvas = page.locator('canvas[data-game-status="ready"]')
+      await expect(canvas).toBeVisible()
+      const fits = async () => {
+        const [game, screen] = [await canvas.boundingBox(), await page.getByRole('application').boundingBox()]
+        for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(game[side] - screen[side]), side).toBeLessThan(1)
+      }
+      await fits()
+      await page.setViewportSize({ width: width - 60, height: height - 30 }) // resized while playing
+      await page.waitForTimeout(300)
+      await fits()
+    })
+  }
+
   test('a window that closes mid-drag can be dragged again', async ({ page }) => {
     await open(page, '/?at=865')
     await expect.poll(async () => Math.abs((await timeline(page)) - 865)).toBeLessThan(0.01)
@@ -538,7 +626,7 @@ test.describe('scroll version', () => {
     return { screen, power, shows }
   }
   const expectContactLinks = async (screen) => {
-    for (const name of ['kayleehenry162@gmail.com', 'GitHub', 'LinkedIn']) {
+    for (const name of ['Email', 'GitHub', 'LinkedIn']) {
       await expect(screen.getByRole('link', { name })).toBeInViewport({ ratio: 1 })
     }
   }
@@ -548,7 +636,7 @@ test.describe('scroll version', () => {
     page.on('request', (request) => requests.push(request.url()))
     const { screen, power, shows } = await openContact(page)
     await expectContactLinks(screen)
-    expect(requests.filter((url) => /Flappy|duck|sky/.test(url))).toEqual([])
+    expect(requests.filter((url) => /Flappy|\/duck|\/sky/.test(url))).toEqual([])
     await power.click()
     await shows('off')
     await expect(screen).toBeHidden()
@@ -563,6 +651,42 @@ test.describe('scroll version', () => {
     await power.click()
     await shows('contact')
     await expectContactLinks(screen)
+  })
+
+  test('contact links turn into their address on hover, and nothing else moves', async ({ page }) => {
+    const { screen } = await openContact(page)
+    const links = screen.getByRole('link')
+    const corners = () => links.evaluateAll((all) => all.map((el) => [el.getBoundingClientRect().x, el.getBoundingClientRect().y]))
+    const before = await corners()
+    expect(new Set(before.map(([, y]) => y)).size).toBe(1) // one line
+    for (const [name, address] of [
+      ['Email', 'kayleehenry162@gmail.com'],
+      ['GitHub', 'github.com/kaylee162'],
+      ['LinkedIn', 'linkedin.com/in/kaylee162'],
+    ]) {
+      const link = screen.getByRole('link', { name })
+      expect(await link.innerText()).toBe(name)
+      await link.hover()
+      expect(await link.innerText()).toBe(address)
+      expect(await corners()).toEqual(before)
+      const text = await link.getByText(address, { exact: true }).evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return [range.getBoundingClientRect().width, el.closest('li').getBoundingClientRect().width]
+      })
+      expect(text[0]).toBeLessThan(text[1])
+      await expect(link).toBeInViewport({ ratio: 1 })
+    }
+  })
+
+  test('the power button asks to be pressed until it has been', async ({ page }) => {
+    const { power, shows } = await openContact(page)
+    const animation = () => power.evaluate((el) => getComputedStyle(el).animationName)
+    expect(await animation()).not.toBe('none')
+    await power.click()
+    await shows('off')
+    await page.mouse.move(0, 0)
+    expect(await animation()).toBe('none')
   })
 
   test('pressing the power button twice quickly counts once', async ({ page }) => {
@@ -630,14 +754,14 @@ test.describe('scroll version', () => {
         document.querySelector('main').focus({ preventScroll: true })
       })
       let stops = 0
-      for (; stops < 30; stops++) {
+      for (; stops < 70; stops++) {
         await page.keyboard.press('Tab')
         if (await page.evaluate(() => !document.activeElement.closest('main'))) break
         await expect.poll(() => focusIsShowing(page), { message: `stop ${stops}` }).toBe(true)
         expect(await page.getByTestId('viewport').evaluate((el) => [el.scrollTop, el.scrollLeft])).toEqual([0, 0])
       }
-      if (at !== 865) expect(stops).toBeGreaterThan(0) // the about windows have nothing to press
-      expect(stops).toBeLessThan(30)
+      expect(stops).toBeGreaterThan(0)
+      expect(stops).toBeLessThan(70)
     })
   }
 
@@ -648,7 +772,7 @@ test.describe('scroll version', () => {
     await page.keyboard.press('Enter')
     await expect.poll(async () => Math.abs((await timeline(page)) - 472.5), { timeout: 8000 }).toBeLessThan(2)
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: 'Play it for Beyond the Sky' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Click to play Beyond the Sky' })).toBeFocused()
   })
 
   for (const [name, setUp] of [

@@ -4,9 +4,9 @@ import styles from './Glass.module.css'
 import { atDepth, plane } from './plane'
 
 const FOLDERS = [
-  ['skills', 'Skills', 'var(--k2)'],
-  ['projects', 'Projects', 'var(--k1)'],
-  ['about', 'About', 'var(--k3)'],
+  ['skills', 'Skills', 'var(--k3)'],
+  ['projects', 'Projects', 'var(--k2)'],
+  ['about', 'About', 'var(--k1)'],
 ]
 
 /** The screen is real HTML, so its text stays sharp when the camera flies into it. */

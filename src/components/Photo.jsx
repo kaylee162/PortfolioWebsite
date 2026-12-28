@@ -11,7 +11,7 @@ export default function Photo({ className }) {
         height="704"
         loading="lazy"
         draggable="false"
-        alt="Kaylee smiling at the camera with sunglasses on her head"
+        alt="Kaylee smiling at the camera in a navy collared shirt"
         className={className}
       />
     </picture>

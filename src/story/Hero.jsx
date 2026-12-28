@@ -12,8 +12,8 @@ export function HeroTitle() {
 export function HeroNotes() {
   return (
     <div data-hero="notes" className={styles.notes}>
-      <p className={styles.left}>Computer science on the inside, design on the outside.</p>
-      <p className={styles.right}>Scroll to take it apart, or press a key to open a project.</p>
+      <p className={styles.left}>Equal parts engineer and artist, building software that&apos;s funto use.</p>
+      <p className={styles.right}>Scroll to see what makes me tick, or press a key to jump to a project.</p>
     </div>
   )
 }

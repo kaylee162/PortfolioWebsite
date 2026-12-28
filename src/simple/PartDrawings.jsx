@@ -8,9 +8,9 @@ import { COLORS, LETTERS } from '../data/projects'
 // Flat drawings of the computer's parts. Sizes and colors come from the prototype.
 
 const SCREEN_FOLDERS = [
-  ['Skills', 'var(--k2)'],
-  ['Projects', 'var(--k1)'],
-  ['About', 'var(--k3)'],
+  ['Skills', 'var(--k3)'],
+  ['Projects', 'var(--k2)'],
+  ['About', 'var(--k1)'],
 ]
 
 /** The computer's screen, 446 x 320. */

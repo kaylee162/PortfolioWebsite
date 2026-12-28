@@ -2,7 +2,7 @@ import { createScope, createTimeline } from 'animejs'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Halftone } from '../components/HalftoneDefs'
 import { projects } from '../data/projects'
-import { ANCHORS, sectionAt, TIMELINE_LENGTH } from '../lib/choreography'
+import { ANCHORS, PLAY_DELAY, projectAt, sectionAt, TIMELINE_LENGTH } from '../lib/choreography'
 import { createRanges } from '../lib/createRanges'
 import { followCheckpoints } from '../lib/followCheckpoints'
 import { followScroll } from '../lib/followScroll'
@@ -33,6 +33,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
   const viewportRef = useRef(null)
   const readoutRef = useRef(null)
   const startRef = useRef(initialSection)
+  const [loadProjects, setLoadProjects] = useState(false)
+  const [activeProject, setActiveProject] = useState(null)
   const [openDemo, setOpenDemo] = useState(null)
   const [powerPresses, setPowerPresses] = useState(0)
 
@@ -47,6 +49,8 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
 
   useLayoutEffect(() => {
     let section
+    let topProject = -1
+    let playTimer = 0
     const scope = createScope({ root: viewportRef }).add(() => {
       const viewport = viewportRef.current
       const parallax = createParallax(viewport)
@@ -67,9 +71,22 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         highlightFolder(position)
         parallax.setPosition(position)
         if (readoutRef.current) readoutRef.current.textContent = position.toFixed(1)
+        const project = projectAt(position)
+        if (project !== topProject) {
+          topProject = project
+          // Covered by another window, so nothing keeps running underneath.
+          clearTimeout(playTimer)
+          setActiveProject(null)
+          if (project >= 0) {
+            const { id } = projects[project]
+            setOpenDemo((open) => (open === id ? open : null))
+            playTimer = setTimeout(() => setActiveProject(id), PLAY_DELAY)
+          }
+        }
         const next = sectionAt(position)
         if (next === section) return
         section = next
+        if (next !== 'home') setLoadProjects(true) // on their way, so the pictures are ready in time
         onSectionChange(next)
       }
 
@@ -96,6 +113,7 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
         console.assert(tl.duration === TIMELINE_LENGTH, `Timeline is ${tl.duration} units, expected ${TIMELINE_LENGTH}`)
       }
       return () => {
+        clearTimeout(playTimer)
         stopFollowing()
         stopCheckpoints()
         stopWatchingFocus()
@@ -120,7 +138,12 @@ export default function ScrollStory({ initialSection, onSectionChange, onNavigat
           <SkillCaptions />
         </Stage>
         <Desktop onNavigate={onNavigate} />
-        <ProjectWindows openDemo={openDemo} onOpenDemo={setOpenDemo} />
+        <ProjectWindows
+          load={loadProjects}
+          activeProject={activeProject}
+          openDemo={openDemo}
+          onOpenDemo={setOpenDemo}
+        />
         <AboutWindows />
         <ContactScreen press={powerPresses} onPress={setPowerPresses} />
         {import.meta.env.DEV && <output ref={readoutRef} className={styles.readout} aria-hidden="true" />}

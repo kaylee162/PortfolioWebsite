@@ -68,34 +68,13 @@
 }
 
 .content p {
-  max-width: 650px;
   margin-top: 22px;
   font-size: 26px;
   line-height: 1.4;
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 34px;
-  margin-top: 14px;
-}
-
-.links a {
-  line-height: 44px;
-}
-
-.links a:hover {
-  color: var(--shell);
-}
-
-.links a:focus-visible {
-  outline-color: var(--paper);
-}
-
-/* The email address. */
-.links li:first-child a {
-  font-size: 27px;
+  margin-top: 30px;
 }
 
 .power {
@@ -108,6 +87,41 @@
   border-radius: 50%;
   background: var(--orange);
   color: var(--paper);
+}
+
+.power:hover {
+  background: var(--ink);
+}
+
+/* Until its first press: two small hops, then a rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .inviting {
+    animation: hop 3.2s ease-in-out infinite;
+  }
+
+  /* Holds still to be pressed. */
+  .inviting:hover,
+  .inviting:focus-visible,
+  .background[inert] .inviting {
+    animation: none;
+  }
+}
+
+@keyframes hop {
+  0%,
+  28%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: translateY(-14px);
+  }
+  15% {
+    transform: none;
+  }
+  21% {
+    transform: translateY(-6px);
+  }
 }
 
 .light {

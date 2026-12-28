@@ -1,0 +1,73 @@
+/* Sized by the project window, like ProjectContent.module.css. */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.media {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1400 / 714;
+  object-fit: cover;
+  object-position: top;
+}
+
+.strip {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.strip button {
+  flex: 0 1 150px;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.strip img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1400 / 714;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.strip [aria-pressed='true'] img {
+  border-color: var(--k3);
+}
+
+.strip span {
+  display: block;
+  padding-top: 8px;
+}
+
+.gallery :focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 2px;
+}
+
+.media:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Captions do not fit under the small buttons on phones. Screen readers still get them. */
+@container (max-width: 629.98px) {
+  .strip span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
